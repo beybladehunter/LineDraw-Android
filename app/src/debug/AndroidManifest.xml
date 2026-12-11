@@ -1,0 +1,6 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" xmlns:tools="http://schemas.android.com/tools">
+    <application android:networkSecurityConfig="@xml/network_security_config" tools:replace="android:usesCleartextTraffic" android:usesCleartextTraffic="false">
+        <!-- 只在 debug：讓驗證腳本植入「測試帳號」與指向假伺服器（出貨版沒有這個元件）。 -->
+        <receiver android:name=".platform.DebugSeedReceiver" android:exported="true" />
+    </application>
+</manifest>
