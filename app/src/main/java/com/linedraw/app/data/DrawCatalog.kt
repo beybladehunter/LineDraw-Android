@@ -6,7 +6,9 @@ enum class DrawCatalog(val id: String, val label: String, val url: String) {
 
     val dataUrl get() = url
     fun parse(payload: String, now: Long = System.currentTimeMillis()): List<Draw> = DrawParser().parse(payload, now)
-    fun owns(draw: Draw): Boolean = !draw.demo && !TestCatalog.isTestRow(draw) && !draw.rowKey.startsWith("catalog:")
+    /** 手動新增（manual:）與舊版測試列（pilot:）不屬於 Funbox 清單，同步時不可被封存或覆寫。 */
+    fun owns(draw: Draw): Boolean = !draw.demo && !draw.rowKey.startsWith("catalog:") &&
+        !draw.rowKey.startsWith("manual:") && !draw.rowKey.startsWith("pilot:")
     fun scope(draw: Draw): Draw = draw
     fun metaKey(key: String): String = key
     val preferenceScope get() = "website"

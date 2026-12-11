@@ -31,13 +31,13 @@ class FunboxIdentitySyncTest {
     @Before fun setup() {
         val context = ApplicationProvider.getApplicationContext<Application>()
         db = Room.inMemoryDatabaseBuilder(context, DrawDatabase::class.java).allowMainThreadQueries().build()
-        repo = Repository(db, context, source, access = TestAccess) { true }
+        repo = Repository(db, context, source) { true }
     }
     @After fun close() { db.close() }
-    @Test fun sourceIdRemovalAndRestorationPreserveRecordsAndPreventReplay() = runBlocking {
+    @Test fun sourceIdRemovalAndRestorationPreserveRecordsAndActivityIdentity() = runBlocking {
         repo.sync()
         val first = repo.dao.currentDraws(false).single()
-        val records = listOf("SUBMITTED", "COMPLETE", "ALREADY", "MANUAL", "REVIEW").map { state ->
+        val records = listOf("WON", "LOST", "REVIEW", "ALREADY", "MANUAL").map { state ->
             Record(state, first.activityKey, first.product, first.store, state, evidence = "既有紀錄")
                 .also { repo.dao.saveRecord(it) }
         }
@@ -47,17 +47,13 @@ class FunboxIdentitySyncTest {
             val current = repo.dao.currentDraws(false).single()
             assertEquals(first.activityKey, current.activityKey)
             assertEquals("", repo.dao.meta("syncError")?.value)
-            records.forEach { record ->
-                assertEquals(record, repo.dao.record(record.profile, current.activityKey))
-                assertTrue(runCatching { repo.start(listOf(current.rowKey), record.profile, true, false) }.isFailure)
-            }
-            assertNull(repo.dao.activeBatch())
+            records.forEach { record -> assertEquals(record, repo.dao.record(record.profile, current.activityKey)) }
         }
     }
     @Test fun unsafeRowRetainsPreviousCatalogAndRecords() = runBlocking {
         repo.sync()
         val before = repo.dao.currentDraws(false)
-        val record = Record("p", before.single().activityKey, "商品", "測試店", "COMPLETE", evidence = "既有紀錄")
+        val record = Record("p", before.single().activityKey, "商品", "測試店", "WON", evidence = "既有紀錄")
         repo.dao.saveRecord(record)
         source.id = null
         source.url = "https://evil.test/draw"
@@ -65,6 +61,13 @@ class FunboxIdentitySyncTest {
         assertEquals(before, repo.dao.currentDraws(false))
         assertEquals(record, repo.dao.record("p", record.activityKey))
         assertTrue(repo.dao.meta("syncError")!!.value.isNotBlank())
-        assertNull(repo.dao.activeBatch())
+    }
+    @Test fun manualCampaignsSurviveSyncAndAreNotArchived() = runBlocking {
+        repo.addManual("01M8Y3957QHWZRYSZVX8N22TY4", { error("不需要連網") })
+        repo.sync()
+        val manual = repo.dao.draws(listOf("manual:01M8Y3957QHWZRYSZVX8N22TY4")).single()
+        assertFalse(manual.archived)
+        assertEquals("01M8Y3957QHWZRYSZVX8N22TY4", manual.couponKey())
+        assertEquals(2, repo.dao.currentDraws(false).size)
     }
 }

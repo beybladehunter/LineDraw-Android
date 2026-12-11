@@ -4,4 +4,4 @@ dependencyResolutionManagement {
     repositories { google(); mavenCentral() }
 }
 rootProject.name = "LineDraw-Android"
-include(":app", ":fixture")
+include(":app")

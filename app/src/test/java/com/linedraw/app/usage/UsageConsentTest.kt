@@ -4,9 +4,6 @@ import android.app.Application
 import android.content.Context
 import android.content.SharedPreferences
 import androidx.test.core.app.ApplicationProvider
-import com.linedraw.app.usage.*
-import kotlinx.coroutines.*
-import kotlinx.coroutines.test.runTest
 import org.junit.Assert.*
 import org.junit.Before
 import org.junit.Test
@@ -45,30 +42,10 @@ class UsageConsentTest {
         val consent = UsageConsent(failed)
         assertFalse(consent.accept()); assertFalse(consent.accepted.value)
     }
-    @Test fun unacceptedConsentBlocksOperationsAndCapturedPermit() = runTest {
-        val consent = UsageConsent(prefs); val guard = ConsentAccessGuard(consent)
-        assertNull(guard.current())
-        assertTrue(runCatching { guard.fresh() }.exceptionOrNull() is AccessDenied)
-        consent.accept(); val permit = guard.fresh()
-        var clicks = 0
-        guard.dispatch(permit) { clicks++ }
-        assertEquals(1, clicks)
-        consent.decline()
-        assertNull(guard.current()); assertFalse(guard.permits(permit))
-        assertTrue(runCatching { guard.dispatch(permit) { clicks++ } }.exceptionOrNull() is AccessDenied)
-        assertEquals(1, clicks)
-    }
-    @Test fun acceptingAgainDoesNotReviveCapturedPermit() = runTest {
-        val consent = UsageConsent(prefs); val guard = ConsentAccessGuard(consent)
-        consent.accept(); val old = guard.fresh()
-        consent.decline(); consent.accept()
-        assertFalse(guard.permits(old)); assertNotEquals(old, guard.fresh())
-    }
-    @Test fun persistedAgreementWorksLocallyAfterRestart() = runTest {
-        UsageConsent(prefs).accept()
-        val restarted = ConsentAccessGuard(UsageConsent(prefs))
-        val permit = restarted.fresh()
-        assertTrue(restarted.permits(permit))
-        assertEquals("completed", restarted.dispatch(permit) { "completed" })
+    @Test fun oldAccessibilityEraConsentVersionIsNotReused() {
+        // 0.1.x 的聲明（版本 4）是無障礙模式；API 模式必須重新取得同意。
+        UsageConsent(prefs, 4).accept()
+        assertFalse(UsageConsent(prefs).accepted.value)
+        assertEquals(5, UsageDeclaration.VERSION)
     }
 }
