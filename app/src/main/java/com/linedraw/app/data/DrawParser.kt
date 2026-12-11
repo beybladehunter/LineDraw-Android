@@ -19,6 +19,9 @@ class DrawParser {
             val rows = store.select(".draw-item")
             require(rows.isNotEmpty()) { "店家抽選資料不完整" }
             rows.forEach rowLoop@{ row ->
+                // Funbox 會先列出「待補網址」的占位列（data-draw-pending）：連結還沒公布，等補上網址後下次同步才會出現。
+                // 它們不是不安全的列，略過即可，不能因此讓整份清單同步失敗（2026-12-12 實測真實頁面有 8 列）。
+                if (row.attr("data-draw-pending").equals("true", true) || row.hasClass("draw-item-pending")) return@rowLoop
                 // 原站也列出純販售商品；只略過沒有任何連結或操作標記的展示列。
                 val actionable = row.hasAttr("data-draw-id") || row.hasAttr("data-draw-href") ||
                     row.hasClass("draw-item-clickable") || row.hasAttr("onclick") || row.hasAttr("onkeydown") ||

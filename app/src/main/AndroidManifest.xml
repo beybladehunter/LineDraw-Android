@@ -23,7 +23,7 @@
                 android:value="使用者排程的定時抽選：到點前保持執行以準時送出請求並在暫時性錯誤時重試" />
         </service>
         <receiver android:name=".platform.AlarmReceiver" android:exported="false" />
-        <receiver android:name=".platform.BootReceiver" android:exported="true">
+        <receiver android:name=".platform.BootReceiver" android:exported="false">
             <intent-filter>
                 <action android:name="android.intent.action.BOOT_COMPLETED" />
                 <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />

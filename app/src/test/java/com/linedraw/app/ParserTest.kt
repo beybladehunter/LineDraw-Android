@@ -56,4 +56,29 @@ class ParserTest {
         assertEquals("https://lin.ee/yF6X0kS",rows.first().url)
     }
 
+    @Test fun pendingPlaceholderRowsAreSkippedInsteadOfRejectingTheWholePage() {
+        val rows = """<div class="draw-item draw-item-pending" data-draw-id="p1" data-draw-pending="true"><div class="draw-product">BX-54 待補</div><span class="draw-pending-label">待補網址</span></div>
+            <div class="draw-item draw-item-clickable" data-draw-id="ok1" data-draw-href="https://lin.ee/ok" role="link"><div class="draw-product">BX-54 已有網址</div></div>"""
+        val parsed = DrawParser().parse(html(rows = rows))
+        assertEquals(listOf("ok1"), parsed.map { it.sourceId })
+    }
+
+    @Test fun onlyPendingRowsInAStoreYieldNothingButDoNotFail() {
+        val pendingOnly = """<div class="draw-item draw-item-pending" data-draw-id="p1" data-draw-pending="true"><div class="draw-product">X</div></div>"""
+        val page = html(rows = pendingOnly) + html(url = "https://lin.ee/other").replace("draw-a", "draw-b")
+        assertEquals(1, DrawParser().parse(page).size)
+    }
+
+    @Test fun actionableRowWithoutUrlThatIsNotPendingStillRejectsThePage() {
+        val bad = """<div class="draw-item draw-item-clickable" data-draw-id="x" role="link"><div class="draw-product">缺網址</div></div>"""
+        assertTrue(runCatching { DrawParser().parse(html(rows = bad)) }.exceptionOrNull() is IllegalArgumentException)
+    }
+
+    @Test fun realSnapshot20261212HasPendingRowsAndParsesAll148LinkRows() {
+        val source = javaClass.getResource("/funbox-20261212.html")!!.readText()
+        assertEquals(8, Regex("data-draw-pending=\"true\"").findAll(source).count())
+        val rows = DrawParser().parse(source)
+        assertEquals(148, rows.size)
+        assertTrue(rows.all { it.url.startsWith("https://lin.ee/") })
+    }
 }

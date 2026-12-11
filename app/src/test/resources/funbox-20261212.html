@@ -1,0 +1,3111 @@
+<!DOCTYPE html>
+
+<!DOCTYPE html>
+
+<html lang="zh-TW">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>12/4 12/5 陀螺抽選</title>
+<style>
+        body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; background-color: #f4f6f9; margin: 0; padding: 15px; color: #333; }
+        h1 { text-align: center; font-size: 20px; color: #1f497d; margin-bottom: 5px; }
+        p.subtitle { text-align: center; font-size: 13px; color: #666; margin-bottom: 20px; }
+        .filter-btn { padding: 8px 16px; border: none; background: #e0e0e0; border-radius: 20px; font-weight: bold; cursor: pointer; }
+        .filter-btn.active { background: #00c300; color: white; }
+
+    
+        .draw-filter-btn-group { display:flex; justify-content:center; gap:8px; flex-wrap:wrap; margin-bottom:20px; }
+        .draw-list { max-width:1000px; margin:0 auto; }
+        .draw-city { font-size:18px; font-weight:bold; color:#1f497d; margin:22px 0 10px; padding-bottom:6px; border-bottom:2px solid #1f497d; }
+        .draw-store { background:white; border-radius:12px; padding:14px 16px; margin-bottom:12px; box-shadow:0 2px 5px rgba(0,0,0,0.05); }
+        .draw-store-name { font-size:16px; font-weight:bold; color:#222; }
+        .draw-start { font-size:13px; color:#666; margin:5px 0 10px; }
+        .draw-item { display:flex; align-items:center; justify-content:space-between; gap:12px; padding:7px 0; border-top:1px solid #eee; }
+        .draw-product { font-size:14px; }
+        .draw-item-pending { color:#777; background:rgba(0,0,0,0.015); }
+        .draw-pending-label { font-size:12px; font-weight:700; color:#999; white-space:nowrap; }
+        html.theme-dark .draw-item-pending { background:rgba(255,255,255,0.025); }
+        html.theme-dark .draw-item-pending .draw-product { color:#c1cad6; }
+        html.theme-dark .draw-pending-label { color:#91a0b2; }
+        .draw-link { background:#00c300; color:white; text-decoration:none; font-weight:bold; padding:6px 12px; border-radius:7px; font-size:12px; white-space:nowrap; }
+.draw-link.clicked {
+            background-color: #a0a0a0 !important;
+            color: white !important;
+        }
+
+
+        .draw-main-title {
+            text-align: center;
+            font-size: 30px;
+            color: #1f497d;
+            margin: 8px 0 6px;
+            font-weight: 800;
+        }
+        .draw-reminder {
+            text-align: center;
+            font-size: 20px !important;
+            color: #d35400 !important;
+            font-weight: 700;
+            margin: 0 auto 20px !important;
+        }
+    
+/* ===== 連續抽選模式 V2 ===== */
+.continuous-draw-panel {
+    max-width: 720px;
+    margin: 18px auto 22px;
+    background: #fff;
+    border-radius: 14px;
+    padding: 16px;
+    box-shadow: 0 2px 6px rgba(0,0,0,.06);
+    text-align: center;
+}
+.continuous-draw-title {
+    font-size: 20px;
+    font-weight: 800;
+    color: #1f497d;
+    margin: 0 0 8px;
+}
+.continuous-draw-progress {
+    font-size: 14px;
+    color: #666;
+    margin-bottom: 5px;
+}
+.continuous-draw-store {
+    font-size: 14px;
+    color: #666;
+    margin-bottom: 4px;
+}
+.continuous-draw-product {
+    font-size: 21px;
+    font-weight: 800;
+    color: #222;
+    margin: 6px 0 14px;
+    word-break: break-word;
+}
+.continuous-draw-actions {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 9px;
+}
+.continuous-draw-open,
+.continuous-draw-next,
+.continuous-draw-skip {
+    border: 0;
+    border-radius: 9px;
+    padding: 11px 10px;
+    font-size: 15px;
+    font-weight: 800;
+    cursor: pointer;
+}
+.continuous-draw-open {
+    grid-column: 1 / -1;
+    background: #00c300;
+    color: #fff;
+}
+.continuous-draw-next {
+    background: #1f497d;
+    color: #fff;
+}
+.continuous-draw-skip {
+    background: #e0e0e0;
+    color: #222;
+}
+.continuous-draw-open:active,
+.continuous-draw-next:active,
+.continuous-draw-skip:active {
+    transform: translateY(1px);
+}
+@media (max-width: 520px) {
+    .continuous-draw-panel {
+        padding: 14px;
+        margin-left: 2px;
+        margin-right: 2px;
+    }
+    .continuous-draw-product {
+        font-size: 19px;
+    }
+}
+
+    
+/* ===== Funbox 連續抽選模式 V4 ===== */
+.continuous-draw-panel{max-width:720px;margin:18px auto 22px;background:#fff;border-radius:14px;padding:16px;box-shadow:0 2px 6px rgba(0,0,0,.06)}
+.continuous-draw-title{text-align:center;font-size:20px;font-weight:800;color:#1f497d;margin-bottom:10px}
+.continuous-draw-label{text-align:center;font-size:13px;color:#666;margin:8px 0 6px}
+.continuous-draw-scopes{display:flex;flex-wrap:wrap;gap:7px;justify-content:center;margin-bottom:12px}
+.continuous-draw-scope{border:0;border-radius:999px;padding:8px 13px;background:#e5e5e5;color:#222;font-weight:700;cursor:pointer}
+.continuous-draw-scope.active{background:#00c300;color:#fff}
+.continuous-draw-progress{text-align:center;font-size:14px;color:#666;margin:8px 0 3px}
+.continuous-draw-store{text-align:center;font-size:14px;color:#666}
+.continuous-draw-product{text-align:center;font-size:21px;font-weight:800;color:#222;margin:6px 0 14px;word-break:break-word}
+.continuous-draw-open,.continuous-draw-next,.continuous-draw-stop{width:100%;border:0;border-radius:9px;padding:12px 10px;font-size:15px;font-weight:800;cursor:pointer}
+.continuous-draw-open{background:#00c300;color:#fff;margin-bottom:9px}
+.continuous-draw-next{background:#1f497d;color:#fff;margin-bottom:9px}
+.continuous-draw-stop{background:#d9534f;color:#fff}
+.continuous-draw-open:disabled,.continuous-draw-next:disabled,.continuous-draw-stop:disabled{opacity:.45;cursor:not-allowed}
+@media(max-width:520px){.continuous-draw-panel{margin-left:2px;margin-right:2px;padding:14px}.continuous-draw-product{font-size:19px}.continuous-draw-scope{padding:7px 11px;font-size:13px}}
+
+
+/* ===== 連續抽選已完成狀態 ===== */
+.draw-item.quick-drawn .draw-link {
+    background: #d9d9d9 !important;
+    color: #999 !important;
+    border-color: #d0d0d0 !important;
+    text-align: center;
+}
+
+
+.continuous-draw-guide{
+    margin:10px 0 12px;
+    padding:10px 12px;
+    border-radius:9px;
+    background:#f5f5f5;
+    color:#444;
+    font-size:13px;
+    line-height:1.7;
+    text-align:left;
+}
+.continuous-draw-guide strong{
+    display:block;
+    margin-bottom:3px;
+    font-size:14px;
+    color:#222;
+}
+
+
+.draw-title-wrap {
+    position: relative;
+    max-width: 1000px;
+    margin: 0 auto;
+}
+.draw-last-updated {
+    position: absolute;
+    right: 8px;
+    top: 50%;
+    transform: translateY(-50%);
+    font-size: 12px;
+    color: #888;
+    white-space: nowrap;
+}
+@media (max-width: 600px) {
+    .draw-title-wrap {
+        padding-top: 18px;
+    }
+    .draw-last-updated {
+        top: 3px;
+        right: 8px;
+        transform: none;
+        font-size: 11px;
+    }
+}
+
+.time-filter-wrap {
+    margin-top: 10px;
+}
+.time-filter-btn-group {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 6px;
+}
+.time-filter-btn {
+    min-width: 68px;
+}
+@media (max-width: 600px) {
+    .time-filter-btn-group {
+        gap: 6px;
+    }
+    .time-filter-btn {
+        min-width: 62px;
+        padding-left: 10px;
+        padding-right: 10px;
+    }
+}
+
+/* 商品篩選與時間篩選垂直排列並對齊 */
+.draw-secondary-filters {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+    margin: 14px auto 16px;
+    width: fit-content;
+    max-width: 100%;
+}
+.draw-secondary-filters .product-filter-wrap,
+.draw-secondary-filters .time-filter-wrap {
+    display: flex;
+    align-items: center;
+    justify-content: flex-start;
+    gap: 10px;
+    margin: 0 !important;
+    width: 100%;
+}
+.draw-secondary-filters .product-filter-label {
+    min-width: 70px;
+    text-align: right;
+    margin: 0;
+}
+.draw-secondary-filters .time-filter-btn-group {
+    margin-top: 0;
+}
+@media (max-width: 600px) {
+    .draw-secondary-filters {
+        width: 100%;
+        align-items: stretch;
+        padding: 0 12px;
+        box-sizing: border-box;
+    }
+    .draw-secondary-filters .product-filter-label {
+        min-width: 64px;
+        flex: 0 0 64px;
+    }
+    .draw-secondary-filters .product-filter-select {
+        flex: 1;
+        min-width: 0;
+    }
+    .draw-secondary-filters .time-filter-btn-group {
+        flex: 1;
+    }
+}
+
+.draw-top-notice {
+    position: absolute;
+    right: 8px;
+    top: calc(50% + 20px);
+    transform: translateY(-50%);
+    text-align: right;
+    font-size: 12px;
+    line-height: 1.55;
+    color: #666;
+    white-space: nowrap;
+}
+.draw-top-notice strong {
+    color: #a33;
+}
+@media (max-width: 600px) {
+    .draw-title-wrap {
+        padding-top: 56px;
+    }
+    .draw-last-updated {
+        top: 3px;
+        right: 8px;
+        transform: none;
+    }
+    .draw-top-notice {
+        top: 22px;
+        right: 8px;
+        transform: none;
+        font-size: 11px;
+    }
+}
+
+/* 右側「目前缺少」提醒卡 */
+.draw-missing-box {
+    width: 275px;
+    max-width: calc(100% - 24px);
+    margin: 10px 0 10px auto;
+    padding: 12px 14px;
+    background: #fff;
+    border: 1px solid #d8d8d8;
+    border-radius: 10px;
+    box-shadow: 0 2px 7px rgba(0,0,0,.10);
+    box-sizing: border-box;
+    color: #222;
+}
+.draw-missing-title {
+    font-weight: 700;
+    margin-bottom: 6px;
+}
+.draw-missing-box ul {
+    margin: 0;
+    padding-left: 20px;
+}
+.draw-missing-box li {
+    margin: 4px 0;
+    line-height: 1.45;
+}
+@media (max-width: 600px) {
+    .draw-missing-box {
+        width: 100%;
+        margin: 10px 0 12px;
+    }
+}
+
+@media (max-width: 600px) {
+    .draw-title-wrap {
+        padding-top: 18px;
+    }
+}
+</style>
+<style>
+#missing-store-panel{
+  position:static;
+  width:100%; max-width:100%; margin:0 0 12px 0;
+  background:rgba(255,255,255,.97);
+  border:1px solid #d8d8d8; border-radius:12px;
+  box-shadow:0 4px 18px rgba(0,0,0,.16);
+  font-family:inherit;
+}
+#missing-store-panel summary{
+  cursor:pointer; list-style:none; padding:10px 12px;
+  font-weight:700; font-size:14px; color:#222;
+  display:flex; justify-content:space-between; align-items:center; gap:8px;
+}
+#missing-store-panel summary::-webkit-details-marker{display:none}
+#missing-store-panel .missing-count{
+  background:#ef4444; color:white; border-radius:999px;
+  padding:2px 8px; font-size:12px; white-space:nowrap;
+}
+#missing-store-panel .missing-store-list{
+  max-height:60vh; overflow:auto; border-top:1px solid #eee;
+  padding:8px 12px 10px; margin:0;
+}
+#missing-store-panel .missing-store-item{
+  padding:5px 0; border-bottom:1px dashed #eee;
+  font-size:13px; line-height:1.35;
+}
+#missing-store-panel .missing-store-item:last-child{border-bottom:0}
+#missing-store-panel .missing-note{
+  padding:0 12px 9px; font-size:12px; color:#666;
+}
+@media (max-width:700px){
+  #missing-store-panel{margin-bottom:10px}
+}
+</style><style>
+.product-filter-wrap{
+    max-width:1000px;
+    margin:-6px auto 18px;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    gap:8px;
+}
+.product-filter-label{
+    font-size:14px;
+    font-weight:700;
+    color:#1f497d;
+}
+.product-filter-select{
+    min-width:180px;
+    max-width:260px;
+    padding:9px 12px;
+    border:1px solid #cfd6df;
+    border-radius:10px;
+    background:#fff;
+    color:#222;
+    font-size:14px;
+    font-weight:700;
+}
+@media(max-width:520px){
+    .product-filter-wrap{
+        margin-top:-4px;
+        padding:0 2px;
+    }
+    .product-filter-select{
+        flex:1;
+        min-width:0;
+    }
+}
+</style><style>
+.draw-item-clickable{
+    cursor:pointer;
+    border-radius:8px;
+    padding-left:8px;
+    padding-right:8px;
+    transition:background-color .15s ease, transform .05s ease;
+}
+.draw-item-clickable:hover{background:#f3f7fb;}
+.draw-item-clickable:active{transform:translateY(1px);}
+.draw-item-clickable:focus-visible{
+    outline:2px solid #1f497d;
+    outline-offset:2px;
+}
+.draw-item-clickable.quick-drawn,
+.draw-item-clickable:has(.draw-link.clicked){
+    background:#f2f2f2;
+}
+@media(max-width:520px){
+    .draw-item-clickable{
+        padding-top:9px;
+        padding-bottom:9px;
+    }
+}
+</style><style>
+/* ===== 手動抽 / 快速抽 已完成顏色統一 ===== */
+#page-draws .draw-item.quick-drawn .draw-link,
+#page-draws .draw-link.clicked {
+    background-color:#a0a0a0 !important;
+    color:#fff !important;
+    border-color:#a0a0a0 !important;
+}
+#page-draws .draw-item.quick-drawn,
+#page-draws .draw-item-clickable:has(.draw-link.clicked) {
+    background:#f2f2f2 !important;
+}
+</style><style>
+/* Mobile alignment fix for top-right "目前缺少" box */
+.draw-missing-box {
+    box-sizing: border-box;
+}
+.draw-missing-box > div:not(.draw-missing-title) {
+    display: block;
+    text-align: left;
+    line-height: 1.55;
+    margin: 4px 0;
+    padding: 0;
+    white-space: normal;
+    overflow-wrap: anywhere;
+    word-break: break-word;
+}
+.draw-missing-title {
+    text-align: left;
+}
+@media (max-width: 768px) {
+    .draw-missing-box {
+        width: 100%;
+        max-width: 100%;
+        text-align: left;
+    }
+    .draw-missing-box > div,
+    .draw-missing-box > div:not(.draw-missing-title) {
+        width: 100%;
+        box-sizing: border-box;
+        text-align: left;
+        margin-left: 0;
+        margin-right: 0;
+    }
+}
+</style><style>
+.draw-missing-box .draw-missing-row{
+    display:block;
+    width:100%;
+    box-sizing:border-box;
+    margin:6px 0 0 0;
+    padding:0;
+    text-align:left;
+    line-height:1.5;
+    white-space:normal;
+    overflow-wrap:anywhere;
+    word-break:break-word;
+}
+@media (max-width:768px){
+    .draw-missing-box{
+        width:100%;
+        max-width:100%;
+        margin-left:0;
+        margin-right:0;
+        padding-left:14px;
+        padding-right:14px;
+        text-align:left;
+    }
+    .draw-missing-box .draw-missing-title,
+    .draw-missing-box .draw-missing-row{
+        display:block;
+        width:100%;
+        margin-left:0 !important;
+        margin-right:0 !important;
+        text-align:left !important;
+    }
+}
+</style><style>
+.draw-missing-box .draw-missing-list{
+    list-style:none !important;
+    margin:0 !important;
+    padding:0 !important;
+    width:100%;
+}
+.draw-missing-box .draw-missing-list > li{
+    display:list-item !important;
+    width:100% !important;
+    box-sizing:border-box;
+    margin:7px 0 0 0 !important;
+    padding:0 !important;
+    text-align:left !important;
+    line-height:1.5;
+    white-space:normal !important;
+    overflow-wrap:anywhere;
+    word-break:break-word;
+}
+@media (max-width:768px){
+    .draw-missing-box{
+        width:100% !important;
+        max-width:100% !important;
+        margin-left:0 !important;
+        margin-right:0 !important;
+        text-align:left !important;
+    }
+    .draw-missing-box .draw-missing-title,
+    .draw-missing-box .draw-missing-list,
+    .draw-missing-box .draw-missing-list > li{
+        text-align:left !important;
+    }
+}
+
+/* ===== 抽選模式切換 ===== */
+.draw-mode-panel {
+    max-width: 720px;
+    margin: 12px auto 16px;
+    padding: 12px 14px;
+    background: #fff;
+    border: 1px solid #dfe3e8;
+    border-radius: 12px;
+    box-shadow: 0 2px 6px rgba(0,0,0,.05);
+}
+.draw-mode-title {
+    text-align: center;
+    font-size: 14px;
+    font-weight: 800;
+    color: #1f497d;
+    margin-bottom: 9px;
+}
+.draw-mode-buttons {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+}
+.draw-mode-btn {
+    border: 0;
+    border-radius: 9px;
+    padding: 11px 10px;
+    font-size: 14px;
+    font-weight: 800;
+    cursor: pointer;
+    background: #e5e5e5;
+    color: #333;
+}
+.draw-mode-btn.active {
+    background: #1f497d;
+    color: #fff;
+}
+.draw-mode-btn.auto.active {
+    background: #00a83b;
+}
+.draw-mode-desc {
+    margin-top: 8px;
+    text-align: center;
+    font-size: 12px;
+    line-height: 1.55;
+    color: #666;
+}
+.draw-auto-delay-row {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin: 11px 0 2px;
+    color: #555;
+    font-size: 13px;
+    font-weight: 700;
+}
+.draw-auto-delay-row select {
+    min-width: 126px;
+    padding: 7px 10px;
+    border: 1px solid #cfd6df;
+    border-radius: 8px;
+    background: #fff;
+    color: #222;
+    font-size: 14px;
+    font-weight: 700;
+}
+@media (max-width: 520px) {
+    .draw-mode-panel { margin-left: 2px; margin-right: 2px; }
+    .draw-mode-btn { font-size: 13px; padding: 10px 7px; }
+}
+</style><style>
+/* 讓時間篩選按鈕與縣市篩選按鈕視覺一致 */
+#page-draws .time-filter-btn{
+    appearance:none;
+    -webkit-appearance:none;
+    border:none;
+    border-radius:999px;
+    background:#e6e6e6;
+    color:#1687e8;
+    font-weight:700;
+    font-size:16px;
+    line-height:1;
+    padding:12px 22px;
+    min-width:auto;
+    height:auto;
+    cursor:pointer;
+    box-sizing:border-box;
+    box-shadow:none;
+    transition:background .15s ease, color .15s ease, transform .05s ease;
+}
+#page-draws .time-filter-btn:hover{
+    filter:brightness(.98);
+}
+#page-draws .time-filter-btn:active{
+    transform:scale(.98);
+}
+#page-draws .time-filter-btn.active{
+    background:#00c600;
+    color:#fff;
+}
+#page-draws .time-filter-btn-group,
+#page-draws .draw-time-filter-btn-group{
+    display:flex;
+    align-items:center;
+    gap:10px;
+    flex-wrap:wrap;
+}
+@media (max-width:768px){
+    #page-draws .time-filter-btn{
+        font-size:15px;
+        padding:11px 18px;
+    }
+}
+</style><style>
+/* 縣市篩選按鈕：固定回復為灰底藍字，選中為綠底白字 */
+#page-draws .draw-filter-btn-group .filter-btn {
+    appearance: none;
+    -webkit-appearance: none;
+    border: none;
+    border-radius: 999px;
+    background: #e6e6e6;
+    color: #1687e8;
+    font-weight: 700;
+    font-size: 16px;
+    line-height: 1;
+    padding: 8px 16px;
+    min-width: auto;
+    height: auto;
+    cursor: pointer;
+    box-sizing: border-box;
+    box-shadow: none;
+    transition: background .15s ease, color .15s ease, transform .05s ease;
+}
+#page-draws .draw-filter-btn-group .filter-btn:hover {
+    filter: brightness(.98);
+}
+#page-draws .draw-filter-btn-group .filter-btn:active {
+    transform: scale(.98);
+}
+#page-draws .draw-filter-btn-group .filter-btn.active {
+    background: #00c600;
+    color: #fff;
+}
+@media (max-width: 768px) {
+    #page-draws .draw-filter-btn-group .filter-btn {
+        font-size: 15px;
+        padding: 8px 16px;
+    }
+}
+</style><style id="funbox-theme-styles">
+/* ===== 明暗模式開關 ===== */
+.draw-header-actions {
+    max-width: 1000px;
+    min-height: 34px;
+    margin: 0 auto 2px;
+    display: flex;
+    justify-content: flex-end;
+    align-items: center;
+    gap: 10px;
+}
+.draw-header-actions .draw-last-updated {
+    position: static !important;
+    transform: none !important;
+    margin: 0;
+    font-size: 12px;
+    color: #888;
+    white-space: nowrap;
+}
+.theme-toggle {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    min-height: 32px;
+    padding: 5px 9px;
+    border: 1px solid #cfd6df;
+    border-radius: 999px;
+    background: #fff;
+    color: #253247;
+    box-shadow: 0 1px 4px rgba(0,0,0,.08);
+    font: inherit;
+    font-size: 12px;
+    font-weight: 700;
+    line-height: 1;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+}
+.theme-toggle:focus-visible {
+    outline: 2px solid #3182ce;
+    outline-offset: 3px;
+}
+.theme-toggle-icon { font-size: 14px; }
+.theme-switch-track {
+    width: 31px;
+    height: 18px;
+    display: inline-flex;
+    align-items: center;
+    padding: 2px;
+    box-sizing: border-box;
+    border-radius: 999px;
+    background: #cbd5e1;
+    transition: background .18s ease;
+}
+.theme-switch-thumb {
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+    background: #fff;
+    box-shadow: 0 1px 2px rgba(0,0,0,.22);
+    transform: translateX(0);
+    transition: transform .18s ease;
+}
+html.theme-dark .theme-toggle {
+    background: #202a38;
+    color: #e6edf7;
+    border-color: #455267;
+}
+html.theme-dark .theme-switch-track { background: #16a34a; }
+html.theme-dark .theme-switch-thumb { transform: translateX(13px); }
+
+@media (max-width: 600px) {
+    .draw-header-actions {
+        gap: 6px;
+        min-height: 32px;
+        margin-bottom: 2px;
+    }
+    .draw-header-actions .draw-last-updated {
+        font-size: 10px;
+    }
+    .theme-toggle {
+        gap: 5px;
+        min-height: 30px;
+        padding: 4px 7px;
+        font-size: 11px;
+    }
+    .theme-switch-track { width: 29px; height: 17px; }
+    html.theme-dark .theme-switch-thumb { transform: translateX(12px); }
+}
+
+/* ===== 暗黑模式：整個頁面 ===== */
+html.theme-dark { color-scheme: dark; }
+html.theme-dark body {
+    background: #11161e !important;
+    color: #e5eaf2 !important;
+}
+html.theme-dark h1,
+html.theme-dark .draw-main-title { color: #a9c8ff !important; }
+html.theme-dark p.subtitle,
+html.theme-dark .draw-last-updated,
+html.theme-dark .draw-start,
+html.theme-dark .draw-mode-desc,
+html.theme-dark .continuous-draw-progress,
+html.theme-dark .continuous-draw-store,
+html.theme-dark #continuousDrawAutoStatus { color: #aab5c5 !important; }
+
+/* 門市清單與抽選門市卡片 */
+html.theme-dark .draw-store,
+html.theme-dark .continuous-draw-panel,
+html.theme-dark .draw-mode-panel,
+html.theme-dark .draw-missing-box,
+html.theme-dark #missing-store-panel {
+    background: #1b2430 !important;
+    color: #e5eaf2 !important;
+    border-color: #354254 !important;
+    box-shadow: 0 2px 8px rgba(0,0,0,.28) !important;
+}
+html.theme-dark .draw-store-name,
+html.theme-dark .draw-product,
+html.theme-dark .continuous-draw-product,
+html.theme-dark .draw-mode-title,
+html.theme-dark .draw-missing-title,
+html.theme-dark #missing-store-panel summary,
+html.theme-dark .continuous-draw-guide strong {
+    color: #edf2fa !important;
+}
+html.theme-dark .draw-city {
+    color: #a9c8ff !important;
+    border-color: #5578a8 !important;
+}
+html.theme-dark .draw-item { border-top-color: #354254 !important; }
+html.theme-dark .draw-item-clickable:hover:not(.quick-drawn):not(.not-started) {
+    background: #263345 !important;
+}
+html.theme-dark .draw-item-clickable.quick-drawn,
+html.theme-dark .draw-item.quick-drawn,
+html.theme-dark .draw-item-clickable:has(.draw-link.clicked),
+html.theme-dark #page-draws .draw-item.quick-drawn,
+html.theme-dark #page-draws .draw-item-clickable:has(.draw-link.clicked) {
+    background: #343d49 !important;
+    color: #b8c1ce !important;
+}
+html.theme-dark .draw-item.quick-drawn .draw-product,
+html.theme-dark .draw-item-clickable.quick-drawn .draw-product {
+    color: #b8c1ce !important;
+}
+
+/* 篩選按鈕與下拉選單 */
+html.theme-dark .filter-btn:not(.active),
+html.theme-dark .time-filter-btn:not(.active),
+html.theme-dark .draw-mode-btn:not(.active),
+html.theme-dark .continuous-draw-scope:not(.active),
+html.theme-dark .continuous-draw-skip {
+    background: #303b4a !important;
+    color: #e5eaf2 !important;
+    border-color: #465366 !important;
+}
+html.theme-dark .filter-btn.active,
+html.theme-dark .time-filter-btn.active,
+html.theme-dark .draw-mode-btn.active,
+html.theme-dark .continuous-draw-scope.active {
+    color: #fff !important;
+}
+html.theme-dark .product-filter-label { color: #a9c8ff !important; }
+html.theme-dark .product-filter-select,
+html.theme-dark select,
+html.theme-dark option {
+    background: #202a38 !important;
+    color: #e5eaf2 !important;
+    border-color: #465366 !important;
+}
+
+/* 說明區、未販售區及提示區 */
+html.theme-dark .continuous-draw-guide {
+    background: #273241 !important;
+    color: #cbd5e1 !important;
+}
+html.theme-dark #missing-store-panel .missing-store-list,
+html.theme-dark #missing-store-panel .missing-store-item {
+    border-color: #354254 !important;
+}
+html.theme-dark #missing-store-panel .missing-note,
+html.theme-dark .draw-missing-box .draw-missing-row {
+    color: #cbd5e1 !important;
+}
+html.theme-dark .draw-missing-box { border-color: #354254 !important; }
+
+/* 連結與按鈕保留品牌辨識色，已抽選灰底仍保持可辨識 */
+html.theme-dark .draw-link,
+html.theme-dark .continuous-draw-open { color: #fff !important; }
+html.theme-dark .draw-link.clicked,
+html.theme-dark .draw-item.quick-drawn .draw-link,
+html.theme-dark #page-draws .draw-item.quick-drawn .draw-link {
+    background: #737f8e !important;
+    color: #fff !important;
+    border-color: #737f8e !important;
+}
+html.theme-dark .draw-mode-btn,
+html.theme-dark .filter-btn,
+html.theme-dark .time-filter-btn,
+html.theme-dark .continuous-draw-scope,
+html.theme-dark .continuous-draw-open,
+html.theme-dark .continuous-draw-next,
+html.theme-dark .continuous-draw-stop,
+html.theme-dark .continuous-draw-skip {
+    transition: background-color .15s ease, color .15s ease, border-color .15s ease;
+}
+</style>
+<script>
+(function(){
+    try {
+        if (localStorage.getItem('funbox_theme_mode_v1') === 'dark') {
+            document.documentElement.classList.add('theme-dark');
+        }
+    } catch (e) {}
+})();
+</script>
+<script id="draw-round-cleanup-1204-1205">
+(function(){
+  var marker = 'funbox_round_cleanup_1204_1205_v1';
+  try {
+    if (localStorage.getItem(marker) !== 'done') {
+      // 清除所有舊期抽選紀錄與門市篩選選擇；保留好友清單、暗黑模式及自動抽選間隔。
+      var drawHistoryKeys = [];
+      for (var i = 0; i < localStorage.length; i++) {
+        var key = localStorage.key(i);
+        if (/^(funbox_continuous_draw_.*_drawn|visited_draw_links_.*)$/.test(key || '')) {
+          drawHistoryKeys.push(key);
+        }
+      }
+      drawHistoryKeys.forEach(function(key){ try { localStorage.removeItem(key); } catch(e) {} });
+      [
+        'funbox_selected_draw_region',
+        'funbox_selected_draw_product',
+        'funbox_selected_draw_time'
+      ].forEach(function(key){ try { localStorage.removeItem(key); } catch(e) {} });
+
+      // 只在新一期第一次載入時清除舊自動抽選狀態。
+      // 不可每次重新載入都清除：自動連抽的後續抽選會導向 LINE，
+      // 使用者按返回鍵時需要靠 sessionStorage 恢復下一筆。
+      [
+        'funbox_draw_mode',
+        'funbox_auto_draw_active',
+        'funbox_auto_draw_pending_url',
+        'funbox_auto_draw_lower_sequence'
+      ].forEach(function(key){ try { sessionStorage.removeItem(key); } catch(e) {} });
+
+      localStorage.setItem(marker, 'done');
+    }
+  } catch(e) {}
+})();
+</script>
+</head>
+<body>
+<script id="remove-unused-line-friends-state">
+try { localStorage.removeItem('visited_lines'); } catch (e) {}
+</script>
+<div id="page-draws" style="display:block;"><style>
+#page-draws .draw-fixed-warning{
+    margin-top:4px;
+    text-align:center;
+    color:#d93025;
+    font-size:14px;
+    font-weight:700;
+    line-height:1.45;
+}
+@media (max-width:600px){
+    #page-draws .draw-fixed-warning{
+        font-size:12px;
+        padding:0 8px;
+    }
+}
+</style><style>
+#page-draws .draw-item.quick-drawn {
+    background: #d0d0d0 !important;
+    color: #777 !important;
+}
+#page-draws .draw-item.quick-drawn .draw-product {
+    color: #777 !important;
+}
+</style><style>
+/* Row-only draw UI */
+/* 只顯示已經有有效抽選網址的商品；尚未取得網址的商品框仍保留在 HTML 資料中。 */
+#page-draws .draw-store .draw-item:not([data-draw-href^="https://"]):not([data-draw-href^="http://"]) {
+  display: none !important;
+}
+/* 整家門市都沒有有效網址時，先隱藏整張門市卡；補上網址後會自動顯示。 */
+#page-draws .draw-store:not(:has(.draw-item[data-draw-href^="https://"], .draw-item[data-draw-href^="http://"])) {
+  display: none !important;
+}
+#page-draws .draw-item.draw-item-clickable {
+  cursor: pointer;
+}
+#page-draws .draw-item.draw-item-clickable:hover:not(.quick-drawn):not(.not-started) {
+  background: rgba(0,0,0,0.035);
+}
+#page-draws .draw-item.quick-drawn {
+  background: #d9d9d9 !important;
+  color: #666 !important;
+}
+#page-draws .draw-item.quick-drawn .draw-product {
+  color: #666 !important;
+}
+</style>
+<div class="draw-title-wrap">
+<div class="draw-header-actions">
+<div class="draw-last-updated" id="hiddenDrawReset" style="cursor:default;user-select:none;-webkit-user-select:none;" title="2 秒內快速點擊 3 下可重置所有已抽選灰底">最後更新：2026/12/04 12:52</div>
+<button aria-checked="false" aria-label="切換暗黑模式" class="theme-toggle" id="themeToggle" role="switch" type="button">
+<span aria-hidden="true" class="theme-toggle-icon" id="themeToggleIcon">🌙</span>
+<span class="theme-toggle-label" id="themeToggleLabel">暗黑模式</span>
+<span aria-hidden="true" class="theme-switch-track"><span class="theme-switch-thumb"></span></span>
+</button>
+</div>
+<h1 class="draw-main-title">12/4 12/5 陀螺抽選</h1>
+<div class="draw-mode-panel" id="drawModePanel">
+<div class="draw-mode-title">抽選模式</div>
+<div class="draw-mode-buttons">
+<button class="draw-mode-btn active" id="drawModeManual" onclick="setDrawMode('manual')" type="button">👆 手動抽選（預設）</button>
+<button class="draw-mode-btn auto" id="drawModeAuto" onclick="setDrawMode('auto')" type="button">⚡ 自動連抽</button>
+</div>
+<div class="draw-auto-delay-row">
+<label for="drawAutoDelaySelect">自動下一抽間隔：</label>
+<select aria-label="自動下一抽間隔" id="drawAutoDelaySelect">
+<option value="500">0.5 秒</option>
+<option value="1000">1 秒</option>
+<option value="1500">1.5 秒</option>
+<option selected="" value="2000">2 秒（預設）</option>
+<option value="2500">2.5 秒</option>
+<option value="3000">3 秒</option>
+<option value="5000">5 秒</option>
+</select>
+</div>
+<div class="draw-mode-desc" id="drawModeDesc">手動模式：點哪一筆就只開哪一筆，不會自動跳下一個。</div>
+<div aria-live="polite" id="continuousDrawAutoStatus" role="status" style="margin-top:8px;text-align:center;font-size:12px;line-height:1.5;color:#666;">自動偵測：目前為手動模式</div>
+</div>
+</div>
+<div class="draw-missing-box"><div class="draw-missing-title">本週未販售陀螺門市</div><div class="draw-missing-row">Funbox－南港LaLaport</div><div class="draw-missing-row">Funbox－樹林秀泰</div><div class="draw-missing-row">Funbox－澎坊商場</div><div class="draw-missing-row">來玩聚－台北地下街16號</div></div>
+<div class="draw-filter-btn-group"><button class="filter-btn active" onclick="filterDrawRegion('all', this)">全部 (78)</button><button class="filter-btn" onclick="filterDrawRegion('台北市', this)">台北市 (13)</button><button class="filter-btn" onclick="filterDrawRegion('新北市', this)">新北市 (9)</button><button class="filter-btn" onclick="filterDrawRegion('桃園市', this)">桃園市 (7)</button><button class="filter-btn" onclick="filterDrawRegion('新竹市', this)">新竹市 (3)</button><button class="filter-btn" onclick="filterDrawRegion('新竹縣', this)">新竹縣 (2)</button><button class="filter-btn" onclick="filterDrawRegion('苗栗縣', this)">苗栗縣 (1)</button><button class="filter-btn" onclick="filterDrawRegion('台中市', this)">台中市 (11)</button><button class="filter-btn" onclick="filterDrawRegion('彰化縣', this)">彰化縣 (2)</button><button class="filter-btn" onclick="filterDrawRegion('雲林縣', this)">雲林縣 (1)</button><button class="filter-btn" onclick="filterDrawRegion('嘉義市', this)">嘉義市 (3)</button><button class="filter-btn" onclick="filterDrawRegion('台南市', this)">台南市 (5)</button><button class="filter-btn" onclick="filterDrawRegion('高雄市', this)">高雄市 (13)</button><button class="filter-btn" onclick="filterDrawRegion('屏東縣', this)">屏東縣 (3)</button><button class="filter-btn" onclick="filterDrawRegion('宜蘭縣', this)">宜蘭縣 (1)</button><button class="filter-btn" onclick="filterDrawRegion('花蓮縣', this)">花蓮縣 (1)</button><button class="filter-btn" onclick="filterDrawRegion('台東縣', this)">台東縣 (2)</button><button class="filter-btn" onclick="filterDrawRegion('澎湖縣', this)">澎湖縣 (1)</button></div>
+<div class="draw-secondary-filters">
+<div class="product-filter-wrap">
+<label class="product-filter-label" for="drawProductFilter">商品篩選：</label>
+<select class="product-filter-select" id="drawProductFilter" onchange="filterDrawProduct(this.value)"><option value="all">全部商品</option></select>
+</div>
+<div class="time-filter-wrap">
+<div class="product-filter-label">時間篩選：</div>
+<div class="time-filter-btn-group">
+<button class="time-filter-btn active" data-time-filter="all" onclick="filterDrawTime('all', this)">全部時間</button>
+<button class="time-filter-btn" data-time-filter="10:00" onclick="filterDrawTime('10:00', this)">10:00</button>
+<button class="time-filter-btn" data-time-filter="11:00" onclick="filterDrawTime('11:00', this)">11:00</button>
+<button class="time-filter-btn" data-time-filter="11:01" onclick="filterDrawTime('11:01', this)">11:01</button>
+<button class="time-filter-btn" data-time-filter="12:00" onclick="filterDrawTime('12:00', this)">12:00</button>
+</div>
+</div>
+</div>
+<div class="draw-list">
+<div class="draw-city-group" data-draw-city-group="台北市">
+<div class="draw-city" data-draw-city-heading="台北市">台北市</div>
+<div class="draw-store" data-draw-city="台北市" data-draw-start-time="11:00"><div class="draw-store-name">Funbox－台北忠孝遠東SOGO</div><div class="draw-start">抽選時間：2026/12/04 11:00～2026/12/05 21:00</div><div class="draw-items"> <div class="draw-item draw-item-clickable" data-draw-href="https://lin.ee/QmiRlTg" data-draw-id="draw-funbox-zhongxiao-bx54-1204" onclick="openDrawRow(event, this)" onkeydown="handleDrawRowKey(event, this)" role="link" tabindex="0"><div class="draw-product">BX-54 凱旋極神0-70LP</div></div> <div class="draw-item draw-item-clickable" data-draw-href="https://lin.ee/X0tq40y" data-draw-id="draw-funbox-zhongxiao-cx20-1204" onclick="openDrawRow(event, this)" onkeydown="handleDrawRowKey(event, this)" role="link" tabindex="0"><div class="draw-product">CX-20 豪華改造組C</div></div></div></div> <div class="draw-store" data-draw-city="台北市" data-draw-start-time="11:00"><div class="draw-store-name">Funbox－三越南西</div><div class="draw-start">抽選/購買時間：2026/12/04 11:00～2026/12/05 21:00</div><div class="draw-items">
+<div class="draw-item draw-item-clickable" data-draw-href="https://lin.ee/5g15oDv" data-draw-id="draw-roster-02-bx54-1204-1205" onclick="openDrawRow(event, this)" onkeydown="handleDrawRowKey(event, this)" role="link" tabindex="0"><div class="draw-product">BX-54 凱旋極神0-70LP</div></div>
+<div class="draw-item draw-item-clickable" data-draw-href="https://lin.ee/WzKJSaE" data-draw-id="draw-roster-02-cx20-1204-1205" onclick="openDrawRow(event, this)" onkeydown="handleDrawRowKey(event, this)" role="link" tabindex="0"><div class="draw-product">CX-20 豪華改造組C</div></div>
+</div></div>
+<div class="draw-store" data-draw-city="台北市" data-draw-start-time="11:00"><div class="draw-store-name">Funbox－新光三越站前店</div><div class="draw-start">抽選/購買時間：2026/12/04 11:00～2026/12/05 21:00</div><div class="draw-items">
+<div class="draw-item draw-item-clickable" data-draw-href="https://lin.ee/qv5rcVN" data-draw-id="draw-roster-03-bx54-1204-1205" onclick="openDrawRow(event, this)" onkeydown="handleDrawRowKey(event, this)" role="link" tabindex="0"><div class="draw-product">BX-54 凱旋極神0-70LP</div></div>
+<div class="draw-item draw-item-clickable" data-draw-href="https://lin.ee/oS8XeoS" data-draw-id="draw-roster-03-cx20-1204-1205" onclick="openDrawRow(event, this)" onkeydown="handleDrawRowKey(event, this)" role="link" tabindex="0"><div class="draw-product">CX-20 豪華改造組C</div></div>
+</div></div>
+<div class="draw-store" data-draw-city="台北市" data-draw-start-time="11:00"><div class="draw-store-name">Funbox－天母SOGO</div><div class="draw-start">抽選/購買時間：2026/12/04 11:00～2026/12/05 21:00</div><div class="draw-items">
+<div class="draw-item draw-item-clickable" data-draw-href="https://lin.ee/9wf803S" data-draw-id="draw-roster-04-bx54-1204-1205" onclick="openDrawRow(event, this)" onkeydown="handleDrawRowKey(event, this)" role="link" tabindex="0"><div class="draw-product">BX-54 凱旋極神0-70LP</div></div>
+<div class="draw-item draw-item-clickable" data-draw-href="https://lin.ee/TnLGMiuM" data-draw-id="draw-roster-04-cx20-1204-1205" onclick="openDrawRow(event, this)" onkeydown="handleDrawRowKey(event, this)" role="link" tabindex="0"><div class="draw-product">CX-20 豪華改造組C</div></div>
+</div></div>
+<div class="draw-store" data-draw-city="台北市" data-draw-start-time="11:00"><div class="draw-store-name">Funbox Toys－大葉高島屋店</div><div class="draw-start">抽選開放：2026/12/04 11:00；購買資格券有效期間：2026/12/04 11:00～22:00、2026/12/05 11:00～21:00</div><div class="draw-items">
+<div class="draw-item draw-item-clickable" data-draw-href="https://lin.ee/66Uk4NPj" data-draw-id="draw-funbox-takashimaya-bx54-1204" onclick="openDrawRow(event, this)" onkeydown="handleDrawRowKey(event, this)" role="link" tabindex="0"><div class="draw-product">BX-54 凱旋極神0-70LP</div></div>
+<div class="draw-item draw-item-clickable" data-draw-href="https://lin.ee/QCnSiQa" data-draw-id="draw-funbox-takashimaya-cx20-1204" onclick="openDrawRow(event, this)" onkeydown="handleDrawRowKey(event, this)" role="link" tabindex="0"><div class="draw-product">CX-20 豪華改造組C</div></div>
+</div></div>
+<div class="draw-store" data-draw-city="台北市" data-draw-start-time="11:00"><div class="draw-store-name">Funbox－信義新天地A8館</div><div class="draw-start">抽選/購買時間：2026/12/04 11:00～2026/12/05 21:00</div><div class="draw-items">
+<div class="draw-item draw-item-clickable" data-draw-href="https://lin.ee/XEnB0Qw" data-draw-id="draw-roster-06-bx54-1204-1205" onclick="openDrawRow(event, this)" onkeydown="handleDrawRowKey(event, this)" role="link" tabindex="0"><div class="draw-product">BX-54 凱旋極神0-70LP</div></div>
+<div class="draw-item draw-item-clickable" data-draw-href="https://lin.ee/Xmp01QK" data-draw-id="draw-roster-06-cx20-1204-1205" onclick="openDrawRow(event, this)" onkeydown="handleDrawRowKey(event, this)" role="link" tabindex="0"><div class="draw-product">CX-20 豪華改造組C</div></div>
+</div></div>
+<div class="draw-store" data-draw-city="台北市" data-draw-start-time="11:01"><div class="draw-store-name">Funbox－美麗華</div><div class="draw-start">抽選開始：2026/12/04 11:01（截止時間待公告）</div><div class="draw-items">
+<div class="draw-item draw-item-clickable" data-draw-href="https://lin.ee/ZrgfmrJ" data-draw-id="draw-roster-07-bx54-1204-1205" onclick="openDrawRow(event, this)" onkeydown="handleDrawRowKey(event, this)" role="link" tabindex="0"><div class="draw-product">BX-54 凱旋極神</div></div>
+<div class="draw-item draw-item-clickable" data-draw-href="https://lin.ee/qq2x0l8" data-draw-id="draw-roster-07-cx20-1204-1205" onclick="openDrawRow(event, this)" onkeydown="handleDrawRowKey(event, this)" role="link" tabindex="0"><div class="draw-product">CX-20 鳳凰原力</div></div>
+</div></div>
+<div class="draw-store" data-draw-city="台北市" data-draw-start-time="11:00"><div class="draw-store-name">Funbox－潤泰南港車站店</div><div class="draw-start">抽選時間：2026/12/04 11:00～2026/12/05 21:00</div><div class="draw-items"> <div class="draw-item draw-item-clickable" data-draw-href="https://lin.ee/NW6xL1K" data-draw-id="draw-funbox-runtai-nangang-bx54-1204" onclick="openDrawRow(event, this)" onkeydown="handleDrawRowKey(event, this)" role="link" tabindex="0"><div class="draw-product">BX-54 凱旋極神0-70LP</div></div> <div class="draw-item draw-item-clickable" data-draw-href="https://lin.ee/nMPeR0d" data-draw-id="draw-funbox-runtai-nangang-cx20-1204" onclick="openDrawRow(event, this)" onkeydown="handleDrawRowKey(event, this)" role="link" tabindex="0"><div class="draw-product">CX-20 豪華改造組C</div></div></div></div> <div class="draw-store" data-draw-city="台北市" data-draw-start-time="11:00"><div class="draw-store-name">Funbox－天母三越</div><div class="draw-start">抽選/購買時間：2026/12/04 11:00～2026/12/05 21:00</div><div class="draw-items">
+<div class="draw-item draw-item-clickable" data-draw-href="https://lin.ee/WVaIV4v" data-draw-id="draw-roster-09-bx54-1204-1205" onclick="openDrawRow(event, this)" onkeydown="handleDrawRowKey(event, this)" role="link" tabindex="0"><div class="draw-product">BX-54 凱旋極神0-70LP</div></div>
+<div class="draw-item draw-item-clickable" data-draw-href="https://lin.ee/NTblQaS" data-draw-id="draw-roster-09-cx20-1204-1205" onclick="openDrawRow(event, this)" onkeydown="handleDrawRowKey(event, this)" role="link" tabindex="0"><div class="draw-product">CX-20 豪華改造組C</div></div>
+</div></div>
+<div class="draw-store" data-draw-city="台北市" data-draw-start-time="11:00"><div class="draw-store-name">Funbox－遠百信義A13</div><div class="draw-start">抽選/購買時間：2026/12/04 11:00～2026/12/05 21:00</div><div class="draw-items">
+<div class="draw-item draw-item-clickable" data-draw-href="https://lin.ee/wu7LovDT" data-draw-id="draw-roster-10-bx54-1204-1205" onclick="openDrawRow(event, this)" onkeydown="handleDrawRowKey(event, this)" role="link" tabindex="0"><div class="draw-product">BX-54 凱旋極神0-70LP</div></div>
+<div class="draw-item draw-item-clickable" data-draw-href="https://lin.ee/Sl9AxvH" data-draw-id="draw-roster-10-cx20-1204-1205" onclick="openDrawRow(event, this)" onkeydown="handleDrawRowKey(event, this)" role="link" tabindex="0"><div class="draw-product">CX-20 豪華改造組C</div></div>
+</div></div>
+<div class="draw-store" data-draw-city="台北市" data-draw-start-time=""><div class="draw-store-name">Funbox－南港LaLaport</div><div class="draw-start">抽選時間：待公告</div><div class="draw-items">
+<div class="draw-item draw-item-pending" data-draw-id="draw-roster-11-bx54-1204-1205" data-draw-pending="true"><div class="draw-product">BX-54 凱旋極神</div><span class="draw-pending-label">待補網址</span></div>
+<div class="draw-item draw-item-pending" data-draw-id="draw-roster-11-cx20-1204-1205" data-draw-pending="true"><div class="draw-product">CX-20 豪華改造組</div><span class="draw-pending-label">待補網址</span></div>
+</div></div>
+<div class="draw-store" data-draw-city="台北市" data-draw-start-time="11:00"><div class="draw-store-name">Funbox－台北大巨蛋</div><div class="draw-start">抽選/購買時間：2026/12/04 11:00～2026/12/05 21:00</div><div class="draw-items">
+<div class="draw-item draw-item-clickable" data-draw-href="https://lin.ee/xN5k7AQ" data-draw-id="draw-roster-12-bx54-1204-1205" onclick="openDrawRow(event, this)" onkeydown="handleDrawRowKey(event, this)" role="link" tabindex="0"><div class="draw-product">BX-54 凱旋極神0-70LP</div></div>
+<div class="draw-item draw-item-clickable" data-draw-href="https://lin.ee/qTrOxzd9" data-draw-id="draw-roster-12-cx20-1204-1205" onclick="openDrawRow(event, this)" onkeydown="handleDrawRowKey(event, this)" role="link" tabindex="0"><div class="draw-product">CX-20 豪華改造組C</div></div>
+</div></div>
+<div class="draw-store" data-draw-city="台北市" data-draw-start-time=""><div class="draw-store-name">來玩聚－台北地下街16號</div><div class="draw-start">抽選時間：待公告</div><div class="draw-items">
+<div class="draw-item draw-item-pending" data-draw-id="draw-roster-13-bx54-1204-1205" data-draw-pending="true"><div class="draw-product">BX-54 凱旋極神</div><span class="draw-pending-label">待補網址</span></div>
+<div class="draw-item draw-item-pending" data-draw-id="draw-roster-13-cx20-1204-1205" data-draw-pending="true"><div class="draw-product">CX-20 豪華改造組</div><span class="draw-pending-label">待補網址</span></div>
+</div></div>
+</div>
+<div class="draw-city-group" data-draw-city-group="新北市">
+<div class="draw-city" data-draw-city-heading="新北市">新北市</div>
+<div class="draw-store" data-draw-city="新北市" data-draw-start-time=""><div class="draw-store-name">Funbox－比漾廣場</div><div class="draw-start">抽選/購買時間：2026/12/04 開店～2026/12/05 21:00前</div><div class="draw-items">
+<div class="draw-item draw-item-clickable" data-draw-href="https://lin.ee/NdILaUc" data-draw-id="draw-roster-14-bx54-1204-1205" onclick="openDrawRow(event, this)" onkeydown="handleDrawRowKey(event, this)" role="link" tabindex="0"><div class="draw-product">BX-54 凱旋極神0-70LP</div></div>
+<div class="draw-item draw-item-clickable" data-draw-href="https://lin.ee/PXjebzg" data-draw-id="draw-roster-14-cx20-1204-1205" onclick="openDrawRow(event, this)" onkeydown="handleDrawRowKey(event, this)" role="link" tabindex="0"><div class="draw-product">CX-20 豪華改造組C</div></div>
+</div></div>
+<div class="draw-store" data-draw-city="新北市" data-draw-start-time="11:00"><div class="draw-store-name">Funbox－板橋遠百中山店</div><div class="draw-start">抽選/購買時間：2026/12/04 11:00～2026/12/05 21:00</div><div class="draw-items">
+<div class="draw-item draw-item-clickable" data-draw-href="https://lin.ee/71lyBUp" data-draw-id="draw-roster-15-bx54-1204-1205" onclick="openDrawRow(event, this)" onkeydown="handleDrawRowKey(event, this)" role="link" tabindex="0"><div class="draw-product">BX-54 凱旋極神0-70LP</div></div>
+<div class="draw-item draw-item-clickable" data-draw-href="https://lin.ee/vGBAFG6" data-draw-id="draw-roster-15-cx20-1204-1205" onclick="openDrawRow(event, this)" onkeydown="handleDrawRowKey(event, this)" role="link" tabindex="0"><div class="draw-product">CX-20 豪華改造組C</div></div>
+</div></div>
+<div class="draw-store" data-draw-city="新北市" data-draw-start-time="11:00"><div class="draw-store-name">Funbox－中和環球</div><div class="draw-start">抽選/購買時間：2026/12/04 11:00～2026/12/05 21:00</div><div class="draw-items">
+<div class="draw-item draw-item-clickable" data-draw-href="https://lin.ee/YNZarhZ" data-draw-id="draw-roster-16-bx54-1204-1205" onclick="openDrawRow(event, this)" onkeydown="handleDrawRowKey(event, this)" role="link" tabindex="0"><div class="draw-product">BX-54 凱旋極神0-70LP</div></div>
+<div class="draw-item draw-item-clickable" data-draw-href="https://lin.ee/UvK10mZ" data-draw-id="draw-roster-16-cx20-1204-1205" onclick="openDrawRow(event, this)" onkeydown="handleDrawRowKey(event, this)" role="link" tabindex="0"><div class="draw-product">CX-20 豪華改造組C</div></div>
+</div></div>
+<div class="draw-store" data-draw-city="新北市" data-draw-start-time="11:00"><div class="draw-store-name">Funbox&amp;Sanrio－板橋大遠百</div><div class="draw-start">抽選/購買時間：2026/12/04 11:00～2026/12/05 21:00</div><div class="draw-items">
+<div class="draw-item draw-item-clickable" data-draw-href="https://lin.ee/SFPfO7w" data-draw-id="draw-roster-17-bx54-1204-1205" onclick="openDrawRow(event, this)" onkeydown="handleDrawRowKey(event, this)" role="link" tabindex="0"><div class="draw-product">BX-54 凱旋極神0-70LP</div></div>
+<div class="draw-item draw-item-clickable" data-draw-href="https://lin.ee/SVNMeQ0" data-draw-id="draw-roster-17-cx20-1204-1205" onclick="openDrawRow(event, this)" onkeydown="handleDrawRowKey(event, this)" role="link" tabindex="0"><div class="draw-product">CX-20 豪華改造組C</div></div>
+</div></div>
+<div class="draw-store" data-draw-city="新北市" data-draw-start-time="11:00"><div class="draw-store-name">Funbox－汐科遠雄</div><div class="draw-start">抽選/購買時間：2026/12/04 11:00～2026/12/05 21:00</div><div class="draw-items"><div class="draw-item draw-item-clickable" data-draw-href="https://lin.ee/ZaZ7S4H" data-draw-id="draw-funbox-xike-farglory-bx54-1204" onclick="openDrawRow(event, this)" onkeydown="handleDrawRowKey(event, this)" role="link" tabindex="0"><div class="draw-product">BX-54 凱旋極神0-70LP</div></div><div class="draw-item draw-item-clickable" data-draw-href="https://lin.ee/tMu3Vs6" data-draw-id="draw-funbox-xike-farglory-cx20-1204" onclick="openDrawRow(event, this)" onkeydown="handleDrawRowKey(event, this)" role="link" tabindex="0"><div class="draw-product">CX-20 豪華改造組C</div></div></div></div>
+<div class="draw-store" data-draw-city="新北市" data-draw-start-time=""><div class="draw-store-name">Funbox－樹林秀泰</div><div class="draw-start">抽選時間：待公告</div><div class="draw-items">
+<div class="draw-item draw-item-pending" data-draw-id="draw-roster-19-bx54-1204-1205" data-draw-pending="true"><div class="draw-product">BX-54 凱旋極神</div><span class="draw-pending-label">待補網址</span></div>
+<div class="draw-item draw-item-pending" data-draw-id="draw-roster-19-cx20-1204-1205" data-draw-pending="true"><div class="draw-product">CX-20 豪華改造組</div><span class="draw-pending-label">待補網址</span></div>
+</div></div>
+<div class="draw-store" data-draw-city="新北市" data-draw-start-time="11:00"><div class="draw-store-name">Funbox－淡水禮萊廣場店</div><div class="draw-start">抽選/購買時間：2026/12/04 11:00～2026/12/05 21:00（閉店前一小時截止）</div><div class="draw-items">
+<div class="draw-item draw-item-clickable" data-draw-href="https://lin.ee/OFtybX3" data-draw-id="draw-roster-20-bx54-1204-1205" onclick="openDrawRow(event, this)" onkeydown="handleDrawRowKey(event, this)" role="link" tabindex="0"><div class="draw-product">BX-54 凱旋極神0-70LP</div></div>
+<div class="draw-item draw-item-clickable" data-draw-href="https://lin.ee/voHxeF0" data-draw-id="draw-roster-20-cx20-1204-1205" onclick="openDrawRow(event, this)" onkeydown="handleDrawRowKey(event, this)" role="link" tabindex="0"><div class="draw-product">CX-20 豪華改造組C</div></div>
+</div></div>
+<div class="draw-store" data-draw-city="新北市" data-draw-start-time="11:00"><div class="draw-store-name">Funbox－宏匯廣場</div><div class="draw-start">抽選/購買時間：2026/12/04 11:00～2026/12/05 21:00</div><div class="draw-items">
+<div class="draw-item draw-item-clickable" data-draw-href="https://lin.ee/X8eUkDl" data-draw-id="draw-roster-21-bx54-1204-1205" onclick="openDrawRow(event, this)" onkeydown="handleDrawRowKey(event, this)" role="link" tabindex="0"><div class="draw-product">BX-54 凱旋極神0-70LP</div></div>
+<div class="draw-item draw-item-clickable" data-draw-href="https://lin.ee/ox5YlZT" data-draw-id="draw-roster-21-cx20-1204-1205" onclick="openDrawRow(event, this)" onkeydown="handleDrawRowKey(event, this)" role="link" tabindex="0"><div class="draw-product">CX-20 豪華改造組C</div></div>
+</div></div>
+<div class="draw-store" data-draw-city="新北市" data-draw-start-time="11:00"><div class="draw-store-name">Funbox－新店裕隆城</div><div class="draw-start">抽選開放：2026/12/04 11:00；購買資格券有效期間：2026/12/04 11:00～22:00、2026/12/05 11:00～21:00</div><div class="draw-items">
+<div class="draw-item draw-item-clickable" data-draw-href="https://lin.ee/uBNp2h0" data-draw-id="draw-roster-22-bx54-1204-1205" onclick="openDrawRow(event, this)" onkeydown="handleDrawRowKey(event, this)" role="link" tabindex="0"><div class="draw-product">BX-54 凱旋極神0-70LP</div></div>
+<div class="draw-item draw-item-clickable" data-draw-href="https://lin.ee/p8LHFlu" data-draw-id="draw-roster-22-cx20-1204-1205" onclick="openDrawRow(event, this)" onkeydown="handleDrawRowKey(event, this)" role="link" tabindex="0"><div class="draw-product">CX-20 豪華改造組C</div></div>
+</div></div>
+</div>
+<div class="draw-city-group" data-draw-city-group="桃園市">
+<div class="draw-city" data-draw-city-heading="桃園市">桃園市</div>
+<div class="draw-store" data-draw-city="桃園市" data-draw-start-time="11:00"><div class="draw-store-name">Funbox－桃園站前</div><div class="draw-start">抽選/購買時間：2026/12/04 11:00～2026/12/05 21:00</div><div class="draw-items"><div class="draw-item draw-item-clickable" data-draw-href="https://lin.ee/U2TNZl2" data-draw-id="draw-funbox-taoyuan-zhanqian-bx54-1204" onclick="openDrawRow(event, this)" onkeydown="handleDrawRowKey(event, this)" role="link" tabindex="0"><div class="draw-product">BX-54 凱旋極神0-70LP</div></div><div class="draw-item draw-item-clickable" data-draw-href="https://lin.ee/8prz5TE" data-draw-id="draw-funbox-taoyuan-zhanqian-cx20-1204" onclick="openDrawRow(event, this)" onkeydown="handleDrawRowKey(event, this)" role="link" tabindex="0"><div class="draw-product">CX-20 豪華改造組C</div></div></div></div>
+<div class="draw-store" data-draw-city="桃園市" data-draw-start-time="11:00"><div class="draw-store-name">Funbox－桃園遠東</div><div class="draw-start">抽選/購買時間：2026/12/04 11:00～2026/12/05 21:00</div><div class="draw-items">
+<div class="draw-item draw-item-clickable" data-draw-href="https://lin.ee/U1FhUR2" data-draw-id="draw-roster-24-bx54-1204-1205" onclick="openDrawRow(event, this)" onkeydown="handleDrawRowKey(event, this)" role="link" tabindex="0"><div class="draw-product">BX-54 凱旋極神0-70LP</div></div>
+<div class="draw-item draw-item-clickable" data-draw-href="https://lin.ee/v8kqNsh" data-draw-id="draw-roster-24-cx20-1204-1205" onclick="openDrawRow(event, this)" onkeydown="handleDrawRowKey(event, this)" role="link" tabindex="0"><div class="draw-product">CX-20 豪華改造組C</div></div>
+</div></div>
+<div class="draw-store" data-draw-city="桃園市" data-draw-start-time="11:00"><div class="draw-store-name">Funbox－中壢SOGO</div><div class="draw-start">抽選/購買時間：2026/12/04 11:00～2026/12/05 21:00</div><div class="draw-items">
+<div class="draw-item draw-item-clickable" data-draw-href="https://lin.ee/8qQfyoK" data-draw-id="draw-roster-25-bx54-1204-1205" onclick="openDrawRow(event, this)" onkeydown="handleDrawRowKey(event, this)" role="link" tabindex="0"><div class="draw-product">BX-54 凱旋極神0-70LP</div></div>
+<div class="draw-item draw-item-clickable" data-draw-href="https://lin.ee/TLqnq3V" data-draw-id="draw-roster-25-cx20-1204-1205" onclick="openDrawRow(event, this)" onkeydown="handleDrawRowKey(event, this)" role="link" tabindex="0"><div class="draw-product">CX-20 豪華改造組C</div></div>
+</div></div>
+<div class="draw-store" data-draw-city="桃園市" data-draw-start-time="11:00"><div class="draw-store-name">Funbox－中壢大江</div><div class="draw-start">抽選/購買時間：2026/12/04 11:00～2026/12/05 21:00</div><div class="draw-items">
+<div class="draw-item draw-item-clickable" data-draw-href="https://lin.ee/TEgQCY7" data-draw-id="draw-roster-26-bx54-1204-1205" onclick="openDrawRow(event, this)" onkeydown="handleDrawRowKey(event, this)" role="link" tabindex="0"><div class="draw-product">BX-54 凱旋極神0-70LP</div></div>
+<div class="draw-item draw-item-clickable" data-draw-href="https://lin.ee/WsJ3CTu" data-draw-id="draw-roster-26-cx20-1204-1205" onclick="openDrawRow(event, this)" onkeydown="handleDrawRowKey(event, this)" role="link" tabindex="0"><div class="draw-product">CX-20 豪華改造組C</div></div>
+</div></div>
+<div class="draw-store" data-draw-city="桃園市" data-draw-start-time="11:00"><div class="draw-store-name">Funbox－桃園環球A8</div><div class="draw-start">抽選時間：2026/12/04 11:00～2026/12/05 21:00；購買資格：12/4、12/5 每日 11:00～21:00</div><div class="draw-items">
+<div class="draw-item draw-item-clickable" data-draw-href="https://lin.ee/Yz42rHb" data-draw-id="draw-roster-27-bx54-1204-1205" onclick="openDrawRow(event, this)" onkeydown="handleDrawRowKey(event, this)" role="link" tabindex="0"><div class="draw-product">BX-54 凱旋極神0-70LP</div><span class="draw-pending-label">待補網址</span></div>
+<div class="draw-item draw-item-clickable" data-draw-href="https://lin.ee/zkZbjcR" data-draw-id="draw-roster-27-cx20-1204-1205" onclick="openDrawRow(event, this)" onkeydown="handleDrawRowKey(event, this)" role="link" tabindex="0"><div class="draw-product">CX-20 豪華改造組C</div><span class="draw-pending-label">待補網址</span></div>
+</div></div>
+<div class="draw-store" data-draw-city="桃園市" data-draw-start-time="11:00"><div class="draw-store-name">Funbox－台茂購物中心</div><div class="draw-start">抽選期間：2026/12/04 11:00～2026/12/05 21:30；開抽即開賣，請於門市營業時間兌換</div><div class="draw-items">
+<div class="draw-item draw-item-clickable" data-draw-href="https://lin.ee/6HO7Del" data-draw-id="draw-roster-28-bx54-1204-1205" onclick="openDrawRow(event, this)" onkeydown="handleDrawRowKey(event, this)" role="link" tabindex="0"><div class="draw-product">BX-54 凱旋極神0-70LP</div><span class="draw-pending-label">待補網址</span></div>
+<div class="draw-item draw-item-clickable" data-draw-href="https://lin.ee/qke1C8o" data-draw-id="draw-roster-28-cx20-1204-1205" onclick="openDrawRow(event, this)" onkeydown="handleDrawRowKey(event, this)" role="link" tabindex="0"><div class="draw-product">CX-20 豪華改造組C</div><span class="draw-pending-label">待補網址</span></div>
+</div></div>
+<div class="draw-store" data-draw-city="桃園市" data-draw-start-time="11:00"><div class="draw-store-name">Funbox－桃園環球A19</div><div class="draw-start">抽選/購買時間：2026/12/04 11:00～2026/12/05 21:00</div><div class="draw-items">
+<div class="draw-item draw-item-clickable" data-draw-href="https://lin.ee/Ud543uJ" data-draw-id="draw-roster-29-bx54-1204-1205" onclick="openDrawRow(event, this)" onkeydown="handleDrawRowKey(event, this)" role="link" tabindex="0"><div class="draw-product">BX-54 凱旋極神0-70LP</div></div>
+<div class="draw-item draw-item-clickable" data-draw-href="https://lin.ee/Saz4e3O" data-draw-id="draw-roster-29-cx20-1204-1205" onclick="openDrawRow(event, this)" onkeydown="handleDrawRowKey(event, this)" role="link" tabindex="0"><div class="draw-product">CX-20 豪華改造組C</div></div>
+</div></div>
+</div>
+<div class="draw-city-group" data-draw-city-group="新竹市">
+<div class="draw-city" data-draw-city-heading="新竹市">新竹市</div>
+<div class="draw-store" data-draw-city="新竹市" data-draw-start-time="11:00"><div class="draw-store-name">Funbox－新竹遠東</div><div class="draw-start">抽選/購買日期：2026/12/04～2026/12/05；櫃台結帳時間：每日 11:00～21:00</div><div class="draw-items"><div class="draw-item draw-item-clickable" data-draw-href="https://lin.ee/8bMUbY0" data-draw-id="draw-funbox-hsinchu-far-east-bx54-1204" onclick="openDrawRow(event, this)" onkeydown="handleDrawRowKey(event, this)" role="link" tabindex="0"><div class="draw-product">BX-54 凱旋極神0-70LP</div></div><div class="draw-item draw-item-clickable" data-draw-href="https://lin.ee/paI6XQ9" data-draw-id="draw-funbox-hsinchu-far-east-cx20-1204" onclick="openDrawRow(event, this)" onkeydown="handleDrawRowKey(event, this)" role="link" tabindex="0"><div class="draw-product">CX-20 豪華改造組C</div></div></div></div>
+<div class="draw-store" data-draw-city="新竹市" data-draw-start-time=""><div class="draw-store-name">Funbox－新竹巨城</div><div class="draw-start">抽選日期：2026/12/04～2026/12/05（時間待公告）</div><div class="draw-items">
+<div class="draw-item draw-item-clickable" data-draw-href="https://lin.ee/WF5Zfs8" data-draw-id="draw-roster-31-bx54-1204-1205" onclick="openDrawRow(event, this)" onkeydown="handleDrawRowKey(event, this)" role="link" tabindex="0"><div class="draw-product">BX-54 凱旋極神</div></div>
+<div class="draw-item draw-item-clickable" data-draw-href="https://lin.ee/V9yyt07" data-draw-id="draw-roster-31-cx20-1204-1205" onclick="openDrawRow(event, this)" onkeydown="handleDrawRowKey(event, this)" role="link" tabindex="0"><div class="draw-product">CX-20 豪華改造組C</div></div>
+</div></div>
+<div class="draw-store" data-draw-city="新竹市" data-draw-start-time=""><div class="draw-store-name">Funbox－新竹遠雄湳雅</div><div class="draw-start">抽選日期：2026/12/04～2026/12/05（開始時間待公告）</div><div class="draw-items">
+<div class="draw-item draw-item-clickable" data-draw-href="https://lin.ee/Yb8OkpK" data-draw-id="draw-roster-32-bx54-1204-1205" onclick="openDrawRow(event, this)" onkeydown="handleDrawRowKey(event, this)" role="link" tabindex="0"><div class="draw-product">BX-54 凱旋極神0-70LP</div></div>
+<div class="draw-item draw-item-clickable" data-draw-href="https://lin.ee/OnyNr9f" data-draw-id="draw-roster-32-cx20-1204-1205" onclick="openDrawRow(event, this)" onkeydown="handleDrawRowKey(event, this)" role="link" tabindex="0"><div class="draw-product">CX-20 豪華改造組C</div></div>
+</div></div>
+</div>
+<div class="draw-city-group" data-draw-city-group="新竹縣">
+<div class="draw-city" data-draw-city-heading="新竹縣">新竹縣</div>
+<div class="draw-store" data-draw-city="新竹縣" data-draw-start-time="11:00"><div class="draw-store-name">Funbox－竹北遠東</div><div class="draw-start">抽選/購買時間：2026/12/04 11:00～2026/12/05 21:00</div><div class="draw-items">
+<div class="draw-item draw-item-clickable" data-draw-href="https://lin.ee/x0gpksTb" data-draw-id="draw-roster-33-bx54-1204-1205" onclick="openDrawRow(event, this)" onkeydown="handleDrawRowKey(event, this)" role="link" tabindex="0"><div class="draw-product">BX-54 凱旋極神0-70LP</div></div>
+<div class="draw-item draw-item-clickable" data-draw-href="https://lin.ee/OKIxAS1" data-draw-id="draw-roster-33-cx20-1204-1205" onclick="openDrawRow(event, this)" onkeydown="handleDrawRowKey(event, this)" role="link" tabindex="0"><div class="draw-product">CX-20 豪華改造組C</div></div>
+</div></div>
+<div class="draw-store" data-draw-city="新竹縣" data-draw-start-time="11:00"><div class="draw-store-name">FunBox－享平方店</div><div class="draw-start">抽選/購買時間：2026/12/04 11:00～2026/12/05 21:00</div><div class="draw-items">
+<div class="draw-item draw-item-clickable" data-draw-href="https://lin.ee/SWrxTgW" data-draw-id="draw-roster-34-bx54-1204-1205" onclick="openDrawRow(event, this)" onkeydown="handleDrawRowKey(event, this)" role="link" tabindex="0"><div class="draw-product">BX-54 凱旋極神0-70LP</div></div>
+<div class="draw-item draw-item-clickable" data-draw-href="https://lin.ee/PP7StZS" data-draw-id="draw-roster-34-cx20-1204-1205" onclick="openDrawRow(event, this)" onkeydown="handleDrawRowKey(event, this)" role="link" tabindex="0"><div class="draw-product">CX-20 豪華改造組C</div></div>
+</div></div>
+</div>
+<div class="draw-city-group" data-draw-city-group="苗栗縣">
+<div class="draw-city" data-draw-city-heading="苗栗縣">苗栗縣</div>
+<div class="draw-store" data-draw-city="苗栗縣" data-draw-start-time="11:00"><div class="draw-store-name">Funbox－苗栗尚順</div><div class="draw-start">抽選/購買時間：2026/12/04 11:00～2026/12/05 20:30</div><div class="draw-items">
+<div class="draw-item draw-item-clickable" data-draw-href="https://lin.ee/5swL3xY" data-draw-id="draw-roster-35-bx54-1204-1205" onclick="openDrawRow(event, this)" onkeydown="handleDrawRowKey(event, this)" role="link" tabindex="0"><div class="draw-product">BX-54 凱旋極神0-70LP</div></div>
+<div class="draw-item draw-item-clickable" data-draw-href="https://lin.ee/WmwFLqv" data-draw-id="draw-roster-35-cx20-1204-1205" onclick="openDrawRow(event, this)" onkeydown="handleDrawRowKey(event, this)" role="link" tabindex="0"><div class="draw-product">CX-20 豪華改造組C</div></div>
+</div></div>
+</div>
+<div class="draw-city-group" data-draw-city-group="台中市">
+<div class="draw-city" data-draw-city-heading="台中市">台中市</div>
+<div class="draw-store" data-draw-city="台中市" data-draw-start-time="11:00"><div class="draw-store-name">Funbox－台中中友</div><div class="draw-start">抽選/購買時間：2026/12/04 11:00～2026/12/05 21:00</div><div class="draw-items">
+<div class="draw-item draw-item-clickable" data-draw-href="https://lin.ee/vUh4LYI" data-draw-id="draw-roster-36-bx54-1204-1205" onclick="openDrawRow(event, this)" onkeydown="handleDrawRowKey(event, this)" role="link" tabindex="0"><div class="draw-product">BX-54 凱旋極神0-70LP</div></div>
+<div class="draw-item draw-item-clickable" data-draw-href="https://lin.ee/Q31sVF0" data-draw-id="draw-roster-36-cx20-1204-1205" onclick="openDrawRow(event, this)" onkeydown="handleDrawRowKey(event, this)" role="link" tabindex="0"><div class="draw-product">CX-20 豪華改造組C</div></div>
+</div></div>
+<div class="draw-store" data-draw-city="台中市" data-draw-start-time="11:00"><div class="draw-store-name">Funbox－豐原太平洋</div><div class="draw-start">抽選/購買時間：2026/12/04 11:00～2026/12/05 21:00</div><div class="draw-items">
+<div class="draw-item draw-item-clickable" data-draw-href="https://lin.ee/QPe5zoF" data-draw-id="draw-roster-37-bx54-1204-1205" onclick="openDrawRow(event, this)" onkeydown="handleDrawRowKey(event, this)" role="link" tabindex="0"><div class="draw-product">BX-54 凱旋極神</div></div>
+<div class="draw-item draw-item-clickable" data-draw-href="https://lin.ee/n7WDsWs" data-draw-id="draw-roster-37-cx20-1204-1205" onclick="openDrawRow(event, this)" onkeydown="handleDrawRowKey(event, this)" role="link" tabindex="0"><div class="draw-product">CX-20 豪華改造組C</div></div>
+</div></div>
+<div class="draw-store" data-draw-city="台中市" data-draw-start-time="11:00"><div class="draw-store-name">Funbox－台中遠東</div><div class="draw-start">抽選/購買時間：2026/12/04 11:00～2026/12/05 21:00</div><div class="draw-items">
+<div class="draw-item draw-item-clickable" data-draw-href="https://lin.ee/NumzNqR" data-draw-id="draw-roster-38-bx54-1204-1205" onclick="openDrawRow(event, this)" onkeydown="handleDrawRowKey(event, this)" role="link" tabindex="0"><div class="draw-product">BX-54 凱旋極神0-70LP</div></div>
+<div class="draw-item draw-item-clickable" data-draw-href="https://lin.ee/zlcWTlUR" data-draw-id="draw-roster-38-cx20-1204-1205" onclick="openDrawRow(event, this)" onkeydown="handleDrawRowKey(event, this)" role="link" tabindex="0"><div class="draw-product">CX-20 豪華改造組C</div></div>
+</div></div>
+<div class="draw-store" data-draw-city="台中市" data-draw-start-time="11:00"><div class="draw-store-name">Funbox－廣三SOGO</div><div class="draw-start">抽選時間：2026/12/04 11:00～2026/12/05 21:00</div><div class="draw-items">
+<div class="draw-item draw-item-clickable" data-draw-href="https://lin.ee/yCJKjkeR" data-draw-id="draw-funbox-guangsan-bx54-1204" onclick="openDrawRow(event, this)" onkeydown="handleDrawRowKey(event, this)" role="link" tabindex="0"><div class="draw-product">BX-54 凱旋極神0-70LP</div></div>
+<div class="draw-item draw-item-clickable" data-draw-href="https://lin.ee/yasbNxT" data-draw-id="draw-funbox-guangsan-cx20-1204" onclick="openDrawRow(event, this)" onkeydown="handleDrawRowKey(event, this)" role="link" tabindex="0"><div class="draw-product">CX-20 豪華改造組C</div></div>
+</div></div>
+<div class="draw-store" data-draw-city="台中市" data-draw-start-time="11:00"><div class="draw-store-name">Funbox－新光三越台中中港店</div><div class="draw-start">抽選時間：2026/12/04 11:00～2026/12/05 21:00</div><div class="draw-items">
+<div class="draw-item draw-item-clickable" data-draw-href="https://lin.ee/ZFW7vny" data-draw-id="draw-roster-40-bx54-1204-1205" onclick="openDrawRow(event, this)" onkeydown="handleDrawRowKey(event, this)" role="link" tabindex="0"><div class="draw-product">BX-54 凱旋極神0-70LP</div></div>
+<div class="draw-item draw-item-clickable" data-draw-href="https://lin.ee/Y05HnD0" data-draw-id="draw-roster-40-cx20-1204-1205" onclick="openDrawRow(event, this)" onkeydown="handleDrawRowKey(event, this)" role="link" tabindex="0"><div class="draw-product">CX-20 豪華改造組C</div></div>
+</div></div>
+<div class="draw-store" data-draw-city="台中市" data-draw-start-time="11:00"><div class="draw-store-name">Funbox－台中新時代</div><div class="draw-start">抽選/購買時間：2026/12/04 11:00～2026/12/05 21:00</div><div class="draw-items">
+<div class="draw-item draw-item-clickable" data-draw-href="https://lin.ee/sIFCEI4" data-draw-id="draw-roster-41-bx54-1204-1205" onclick="openDrawRow(event, this)" onkeydown="handleDrawRowKey(event, this)" role="link" tabindex="0"><div class="draw-product">BX-54 凱旋極神0-70LP</div></div>
+<div class="draw-item draw-item-clickable" data-draw-href="https://lin.ee/xH7Kc3l" data-draw-id="draw-roster-41-cx20-1204-1205" onclick="openDrawRow(event, this)" onkeydown="handleDrawRowKey(event, this)" role="link" tabindex="0"><div class="draw-product">CX-20 豪華改造組C</div></div>
+</div></div>
+<div class="draw-store" data-draw-city="台中市" data-draw-start-time="11:00"><div class="draw-store-name">Funbox－文心秀泰</div><div class="draw-start">抽選/購買時間：2026/12/04 11:00～2026/12/05 21:00</div><div class="draw-items">
+<div class="draw-item draw-item-clickable" data-draw-href="https://lin.ee/y4FqBHB" data-draw-id="draw-roster-42-bx54-1204-1205" onclick="openDrawRow(event, this)" onkeydown="handleDrawRowKey(event, this)" role="link" tabindex="0"><div class="draw-product">BX-54 凱旋極神0-70LP</div></div>
+<div class="draw-item draw-item-clickable" data-draw-href="https://lin.ee/sBUAl9I" data-draw-id="draw-roster-42-cx20-1204-1205" onclick="openDrawRow(event, this)" onkeydown="handleDrawRowKey(event, this)" role="link" tabindex="0"><div class="draw-product">CX-20 豪華改造組C</div></div>
+</div></div>
+<div class="draw-store" data-draw-city="台中市" data-draw-start-time="11:00"><div class="draw-store-name">Funbox－麗寶一期</div><div class="draw-start">抽選/購買時間：2026/12/04 11:00～2026/12/05 21:00</div><div class="draw-items">
+<div class="draw-item draw-item-clickable" data-draw-href="https://lin.ee/o7fFACt" data-draw-id="draw-roster-43-bx54-1204-1205" onclick="openDrawRow(event, this)" onkeydown="handleDrawRowKey(event, this)" role="link" tabindex="0"><div class="draw-product">BX-54 凱旋極神0-70LP</div></div>
+<div class="draw-item draw-item-clickable" data-draw-href="https://lin.ee/y6iJ00g" data-draw-id="draw-roster-43-cx20-1204-1205" onclick="openDrawRow(event, this)" onkeydown="handleDrawRowKey(event, this)" role="link" tabindex="0"><div class="draw-product">CX-20 豪華改造組C</div></div>
+</div></div>
+<div class="draw-store" data-draw-city="台中市" data-draw-start-time="11:00"><div class="draw-store-name">Funbox－台中港三井</div><div class="draw-start">抽選時間：2026/12/04 11:00～2026/12/05 20:30</div><div class="draw-items">
+<div class="draw-item draw-item-clickable" data-draw-href="https://lin.ee/Y49M9pQ" data-draw-id="draw-funbox-taichung-mitsui-bx54-1204" onclick="openDrawRow(event, this)" onkeydown="handleDrawRowKey(event, this)" role="link" tabindex="0"><div class="draw-product">BX-54 凱旋極神0-70LP</div></div>
+<div class="draw-item draw-item-clickable" data-draw-href="https://lin.ee/9fohUlZ" data-draw-id="draw-funbox-taichung-mitsui-cx20-1204" onclick="openDrawRow(event, this)" onkeydown="handleDrawRowKey(event, this)" role="link" tabindex="0"><div class="draw-product">CX-20 豪華改造組C</div></div>
+</div></div>
+<div class="draw-store" data-draw-city="台中市" data-draw-start-time="11:00"><div class="draw-store-name">Funbox－台中Lalaport</div><div class="draw-start">抽選/購買時間：2026/12/04 11:00～2026/12/05 21:00</div><div class="draw-items">
+<div class="draw-item draw-item-clickable" data-draw-href="https://lin.ee/5QVUno2" data-draw-id="draw-roster-45-bx54-1204-1205" onclick="openDrawRow(event, this)" onkeydown="handleDrawRowKey(event, this)" role="link" tabindex="0"><div class="draw-product">BX-54 凱旋極神0-70LP</div></div>
+<div class="draw-item draw-item-clickable" data-draw-href="https://lin.ee/749HQ3i" data-draw-id="draw-roster-45-cx20-1204-1205" onclick="openDrawRow(event, this)" onkeydown="handleDrawRowKey(event, this)" role="link" tabindex="0"><div class="draw-product">CX-20 豪華改造組C</div></div>
+</div></div>
+<div class="draw-store" data-draw-city="台中市" data-draw-start-time="11:00"><div class="draw-store-name">Funbox－台中漢神洲際</div><div class="draw-start">抽選/購買時間：2026/12/04 11:00～2026/12/05 21:00</div><div class="draw-items">
+<div class="draw-item draw-item-clickable" data-draw-href="https://lin.ee/NxAknbv" data-draw-id="draw-roster-46-bx54-1204-1205" onclick="openDrawRow(event, this)" onkeydown="handleDrawRowKey(event, this)" role="link" tabindex="0"><div class="draw-product">BX-54 凱旋極神0-70LP</div></div>
+<div class="draw-item draw-item-clickable" data-draw-href="https://lin.ee/N9CpXAS2" data-draw-id="draw-roster-46-cx20-1204-1205" onclick="openDrawRow(event, this)" onkeydown="handleDrawRowKey(event, this)" role="link" tabindex="0"><div class="draw-product">CX-20 豪華改造組C</div></div>
+</div></div>
+</div>
+<div class="draw-city-group" data-draw-city-group="彰化縣">
+<div class="draw-city" data-draw-city-heading="彰化縣">彰化縣</div>
+<div class="draw-store" data-draw-city="彰化縣" data-draw-start-time="10:00"><div class="draw-store-name">來玩聚－彰化店</div><div class="draw-start">抽選/購買時間：2026/12/04 10:00～2026/12/05 21:00</div><div class="draw-items">
+<div class="draw-item draw-item-clickable" data-draw-href="https://lin.ee/RzJeEjS" data-draw-id="draw-roster-47-bx54-1204-1205" onclick="openDrawRow(event, this)" onkeydown="handleDrawRowKey(event, this)" role="link" tabindex="0"><div class="draw-product">BX-54 凱旋極神</div></div>
+<div class="draw-item draw-item-clickable" data-draw-href="https://lin.ee/5Fq0MPth" data-draw-id="draw-roster-47-cx20-1204-1205" onclick="openDrawRow(event, this)" onkeydown="handleDrawRowKey(event, this)" role="link" tabindex="0"><div class="draw-product">CX-20 豪華改造組C</div></div>
+</div></div>
+<div class="draw-store" data-draw-city="彰化縣" data-draw-start-time="10:00"><div class="draw-store-name">來玩聚－員林店</div><div class="draw-start">抽選/購買時間：2026/12/04 10:00～2026/12/05 21:00</div><div class="draw-items">
+<div class="draw-item draw-item-clickable" data-draw-href="https://lin.ee/ptdHu3D" data-draw-id="draw-roster-48-bx54-1204-1205" onclick="openDrawRow(event, this)" onkeydown="handleDrawRowKey(event, this)" role="link" tabindex="0"><div class="draw-product">BX-54 凱旋極神</div></div>
+<div class="draw-item draw-item-clickable" data-draw-href="https://lin.ee/zeXNr4n" data-draw-id="draw-roster-48-cx20-1204-1205" onclick="openDrawRow(event, this)" onkeydown="handleDrawRowKey(event, this)" role="link" tabindex="0"><div class="draw-product">CX-20 豪華改造組C</div></div>
+</div></div>
+</div>
+<div class="draw-city-group" data-draw-city-group="雲林縣">
+<div class="draw-city" data-draw-city-heading="雲林縣">雲林縣</div>
+<div class="draw-store" data-draw-city="雲林縣" data-draw-start-time="10:00"><div class="draw-store-name">來玩聚－斗六家樂福</div><div class="draw-start">抽選時間：2026/12/04 10:00～2026/12/05 21:00</div><div class="draw-items"><div class="draw-item draw-item-clickable" data-draw-href="https://lin.ee/T1w7Oqw" data-draw-id="draw-roster-49-bx54-1204-1205" onclick="openDrawRow(event, this)" onkeydown="handleDrawRowKey(event, this)" role="link" tabindex="0"><div class="draw-product">BX-54 凱旋極神0-70LP</div></div><div class="draw-item draw-item-clickable" data-draw-href="https://lin.ee/R4Ciuom" data-draw-id="draw-roster-49-cx20-1204-1205" onclick="openDrawRow(event, this)" onkeydown="handleDrawRowKey(event, this)" role="link" tabindex="0"><div class="draw-product">CX-20 豪華改造組C</div></div></div></div>
+</div>
+<div class="draw-city-group" data-draw-city-group="嘉義市">
+<div class="draw-city" data-draw-city-heading="嘉義市">嘉義市</div>
+<div class="draw-store" data-draw-city="嘉義市" data-draw-start-time="11:00"><div class="draw-store-name">Funbox－嘉義遠東</div><div class="draw-start">抽選資格時間：2026/12/04 11:00～2026/12/05 20:30；購買時間：12/4 11:00～21:30、12/5 11:00～20:30</div><div class="draw-items">
+<div class="draw-item draw-item-clickable" data-draw-href="https://lin.ee/Zfwj0MW" data-draw-id="draw-roster-50-bx54-1204-1205" onclick="openDrawRow(event, this)" onkeydown="handleDrawRowKey(event, this)" role="link" tabindex="0"><div class="draw-product">BX-54 凱旋極神0-70LP</div></div>
+<div class="draw-item draw-item-clickable" data-draw-href="https://lin.ee/PIRtGqP" data-draw-id="draw-roster-50-cx20-1204-1205" onclick="openDrawRow(event, this)" onkeydown="handleDrawRowKey(event, this)" role="link" tabindex="0"><div class="draw-product">CX-20 豪華改造組C</div></div>
+</div></div>
+<div class="draw-store" data-draw-city="嘉義市" data-draw-start-time="11:00"><div class="draw-store-name">Funbox－嘉義耐斯</div><div class="draw-start">抽籤時間：2026/12/04 11:00～2026/12/05 21:00；中籤結帳：12/04 11:00～22:00、12/05 11:00～21:00</div><div class="draw-items">
+<div class="draw-item draw-item-clickable" data-draw-href="https://lin.ee/OMXjSBp" data-draw-id="draw-roster-51-bx54-1204-1205" onclick="openDrawRow(event, this)" onkeydown="handleDrawRowKey(event, this)" role="link" tabindex="0"><div class="draw-product">BX-54 凱旋極神0-70LP</div></div>
+<div class="draw-item draw-item-clickable" data-draw-href="https://lin.ee/twqe94x" data-draw-id="draw-roster-51-cx20-1204-1205" onclick="openDrawRow(event, this)" onkeydown="handleDrawRowKey(event, this)" role="link" tabindex="0"><div class="draw-product">CX-20 豪華改造組C</div></div>
+</div></div>
+<div class="draw-store" data-draw-city="嘉義市" data-draw-start-time="11:00"><div class="draw-store-name">Funbox－嘉義三越</div><div class="draw-start">抽選開放：2026/12/04 11:00；購買資格券有效期間：12/4 11:00～22:00、12/5 11:00～21:00</div><div class="draw-items">
+<div class="draw-item draw-item-clickable" data-draw-href="https://lin.ee/xGtLna7" data-draw-id="draw-roster-52-bx54-1204-1205" onclick="openDrawRow(event, this)" onkeydown="handleDrawRowKey(event, this)" role="link" tabindex="0"><div class="draw-product">BX-54 凱旋極神0-70LP</div></div>
+<div class="draw-item draw-item-clickable" data-draw-href="https://lin.ee/6cQESZS" data-draw-id="draw-roster-52-cx20-1204-1205" onclick="openDrawRow(event, this)" onkeydown="handleDrawRowKey(event, this)" role="link" tabindex="0"><div class="draw-product">CX-20 豪華改造組C</div></div>
+</div></div>
+</div>
+<div class="draw-city-group" data-draw-city-group="台南市">
+<div class="draw-city" data-draw-city-heading="台南市">台南市</div>
+<div class="draw-store" data-draw-city="台南市" data-draw-start-time="11:00"><div class="draw-store-name">Funbox－台南遠百</div><div class="draw-start">抽選/購買時間：2026/12/04 11:00～2026/12/05 21:00</div><div class="draw-items">
+<div class="draw-item draw-item-clickable" data-draw-href="https://lin.ee/QA9KITw" data-draw-id="draw-roster-53-bx54-1204-1205" onclick="openDrawRow(event, this)" onkeydown="handleDrawRowKey(event, this)" role="link" tabindex="0"><div class="draw-product">BX-54 凱旋極神0-70LP</div></div>
+<div class="draw-item draw-item-clickable" data-draw-href="https://lin.ee/993Uxru" data-draw-id="draw-roster-53-cx20-1204-1205" onclick="openDrawRow(event, this)" onkeydown="handleDrawRowKey(event, this)" role="link" tabindex="0"><div class="draw-product">CX-20 豪華改造組</div></div>
+</div></div>
+<div class="draw-store" data-draw-city="台南市" data-draw-start-time="11:00"><div class="draw-store-name">Funbox－台南新天地</div><div class="draw-start">抽選/購買時間：2026/12/04 11:00～2026/12/05 21:00</div><div class="draw-items">
+<div class="draw-item draw-item-clickable" data-draw-href="https://lin.ee/q0RjjYG" data-draw-id="draw-roster-54-bx54-1204-1205" onclick="openDrawRow(event, this)" onkeydown="handleDrawRowKey(event, this)" role="link" tabindex="0"><div class="draw-product">BX-54 凱旋極神0-70LP</div></div>
+<div class="draw-item draw-item-clickable" data-draw-href="https://lin.ee/xwJnxAM" data-draw-id="draw-roster-54-cx20-1204-1205" onclick="openDrawRow(event, this)" onkeydown="handleDrawRowKey(event, this)" role="link" tabindex="0"><div class="draw-product">CX-20 豪華改造組C</div></div>
+</div></div>
+<div class="draw-store" data-draw-city="台南市" data-draw-start-time="11:00"><div class="draw-store-name">Funbox－南紡購物中心</div><div class="draw-start">抽選/購買時間：2026/12/04 11:00～2026/12/05 21:00</div><div class="draw-items">
+<div class="draw-item draw-item-clickable" data-draw-href="https://lin.ee/WJebdDt" data-draw-id="draw-roster-55-bx54-1204-1205" onclick="openDrawRow(event, this)" onkeydown="handleDrawRowKey(event, this)" role="link" tabindex="0"><div class="draw-product">BX-54 凱旋極神0-70LP</div></div>
+<div class="draw-item draw-item-clickable" data-draw-href="https://lin.ee/TeutJZF" data-draw-id="draw-roster-55-cx20-1204-1205" onclick="openDrawRow(event, this)" onkeydown="handleDrawRowKey(event, this)" role="link" tabindex="0"><div class="draw-product">CX-20 豪華改造組C</div></div>
+</div></div>
+<div class="draw-store" data-draw-city="台南市" data-draw-start-time="11:00"><div class="draw-store-name">Funbox－台南三井</div><div class="draw-start">抽選時間：2026/12/04 11:00～2026/12/05 20:30</div><div class="draw-items"><div class="draw-item draw-item-clickable" data-draw-href="https://lin.ee/YguEzzl" data-draw-id="draw-roster-56-bx54-1204-1205" onclick="openDrawRow(event, this)" onkeydown="handleDrawRowKey(event, this)" role="link" tabindex="0"><div class="draw-product">BX-54 凱旋極神0-70LP</div></div><div class="draw-item draw-item-clickable" data-draw-href="https://lin.ee/7cgUKhC" data-draw-id="draw-roster-56-cx20-1204-1205" onclick="openDrawRow(event, this)" onkeydown="handleDrawRowKey(event, this)" role="link" tabindex="0"><div class="draw-product">CX-20 豪華改造組C</div></div></div></div>
+<div class="draw-store" data-draw-city="台南市" data-draw-start-time="11:00"><div class="draw-store-name">來玩聚－台南新仁家樂福</div><div class="draw-start">抽選時間：2026/12/04 11:00～2026/12/05 20:00</div><div class="draw-items">
+<div class="draw-item draw-item-clickable" data-draw-href="https://lin.ee/R0FwYU6" data-draw-id="draw-playtogether-nanjin-bx54-1204" onclick="openDrawRow(event, this)" onkeydown="handleDrawRowKey(event, this)" role="link" tabindex="0"><div class="draw-product">BX-54 凱旋極神0-70LP</div></div>
+<div class="draw-item draw-item-clickable" data-draw-href="https://lin.ee/nBA7w3W" data-draw-id="draw-playtogether-nanjin-cx20-1204" onclick="openDrawRow(event, this)" onkeydown="handleDrawRowKey(event, this)" role="link" tabindex="0"><div class="draw-product">CX-20 豪華改造組C</div></div>
+</div></div>
+</div>
+<div class="draw-city-group" data-draw-city-group="高雄市">
+<div class="draw-city" data-draw-city-heading="高雄市">高雄市</div>
+<div class="draw-store" data-draw-city="高雄市" data-draw-start-time="11:00"><div class="draw-store-name">Funbox－高雄漢神</div><div class="draw-start">抽選/購買時間：2026/12/04 11:00～2026/12/05 21:00</div><div class="draw-items">
+<div class="draw-item draw-item-clickable" data-draw-href="https://lin.ee/s9mh8PP" data-draw-id="draw-roster-58-bx54-1204-1205" onclick="openDrawRow(event, this)" onkeydown="handleDrawRowKey(event, this)" role="link" tabindex="0"><div class="draw-product">BX-54 凱旋極神0-70LP</div></div>
+<div class="draw-item draw-item-clickable" data-draw-href="https://lin.ee/vs22InI" data-draw-id="draw-roster-58-cx20-1204-1205" onclick="openDrawRow(event, this)" onkeydown="handleDrawRowKey(event, this)" role="link" tabindex="0"><div class="draw-product">CX-20 豪華改造組C</div></div>
+</div></div>
+<div class="draw-store" data-draw-city="高雄市" data-draw-start-time="11:00"><div class="draw-store-name">Funbox－高雄SOGO</div><div class="draw-start">抽選/購買時間：2026/12/04 11:00～2026/12/05 21:00</div><div class="draw-items">
+<div class="draw-item draw-item-clickable" data-draw-href="https://lin.ee/s1S2CeR" data-draw-id="draw-roster-59-bx54-1204-1205" onclick="openDrawRow(event, this)" onkeydown="handleDrawRowKey(event, this)" role="link" tabindex="0"><div class="draw-product">BX-54 凱旋極神0-70LP</div></div>
+<div class="draw-item draw-item-clickable" data-draw-href="https://lin.ee/tZEr5Vl" data-draw-id="draw-roster-59-cx20-1204-1205" onclick="openDrawRow(event, this)" onkeydown="handleDrawRowKey(event, this)" role="link" tabindex="0"><div class="draw-product">CX-20 豪華改造組C</div></div>
+</div></div>
+<div class="draw-store" data-draw-city="高雄市" data-draw-start-time="11:00"><div class="draw-store-name">Funbox－高雄大遠百</div><div class="draw-start">抽選/購買時間：2026/12/04 11:00～2026/12/05 21:00</div><div class="draw-items">
+<div class="draw-item draw-item-clickable" data-draw-href="https://lin.ee/QjE1o6p" data-draw-id="draw-roster-60-bx54-1204-1205" onclick="openDrawRow(event, this)" onkeydown="handleDrawRowKey(event, this)" role="link" tabindex="0"><div class="draw-product">BX-54 凱旋極神0-70LP</div></div>
+<div class="draw-item draw-item-clickable" data-draw-href="https://lin.ee/Z3rirzr" data-draw-id="draw-roster-60-cx20-1204-1205" onclick="openDrawRow(event, this)" onkeydown="handleDrawRowKey(event, this)" role="link" tabindex="0"><div class="draw-product">CX-20 豪華改造組C</div></div>
+</div></div>
+<div class="draw-store" data-draw-city="高雄市" data-draw-start-time="11:00"><div class="draw-store-name">Funbox－漢神巨蛋</div><div class="draw-start">抽選/購買時間：2026/12/04 11:00～2026/12/05 21:00</div><div class="draw-items">
+<div class="draw-item draw-item-clickable" data-draw-href="https://lin.ee/rN3BRt6" data-draw-id="draw-roster-61-bx54-1204-1205" onclick="openDrawRow(event, this)" onkeydown="handleDrawRowKey(event, this)" role="link" tabindex="0"><div class="draw-product">BX-54 凱旋極神0-70LP</div></div>
+<div class="draw-item draw-item-clickable" data-draw-href="https://lin.ee/xn3wBX2" data-draw-id="draw-roster-61-cx20-1204-1205" onclick="openDrawRow(event, this)" onkeydown="handleDrawRowKey(event, this)" role="link" tabindex="0"><div class="draw-product">CX-20 豪華改造組C</div></div>
+</div></div>
+<div class="draw-store" data-draw-city="高雄市" data-draw-start-time="11:00"><div class="draw-store-name">Funbox－高雄左營</div><div class="draw-start">抽選/購買時間：2026/12/04 11:00～2026/12/05 21:00</div><div class="draw-items">
+<div class="draw-item draw-item-clickable" data-draw-href="https://lin.ee/t0KhBqD" data-draw-id="draw-roster-62-bx54-1204-1205" onclick="openDrawRow(event, this)" onkeydown="handleDrawRowKey(event, this)" role="link" tabindex="0"><div class="draw-product">BX-54 凱旋極神0-70LP</div></div>
+<div class="draw-item draw-item-clickable" data-draw-href="https://lin.ee/ZRUk7Hx" data-draw-id="draw-roster-62-cx20-1204-1205" onclick="openDrawRow(event, this)" onkeydown="handleDrawRowKey(event, this)" role="link" tabindex="0"><div class="draw-product">CX-20 豪華改造組C</div></div>
+</div></div>
+<div class="draw-store" data-draw-city="高雄市" data-draw-start-time="11:00"><div class="draw-store-name">Funbox－夢時代二館</div><div class="draw-start">抽選/購買時間：2026/12/04 11:00～2026/12/05 21:00</div><div class="draw-items">
+<div class="draw-item draw-item-clickable" data-draw-href="https://lin.ee/tKj1DW7" data-draw-id="draw-roster-63-bx54-1204-1205" onclick="openDrawRow(event, this)" onkeydown="handleDrawRowKey(event, this)" role="link" tabindex="0"><div class="draw-product">BX-54 凱旋極神0-70LP</div></div>
+<div class="draw-item draw-item-clickable" data-draw-href="https://lin.ee/8oC9NXn" data-draw-id="draw-roster-63-cx20-1204-1205" onclick="openDrawRow(event, this)" onkeydown="handleDrawRowKey(event, this)" role="link" tabindex="0"><div class="draw-product">CX-20 豪華改造組C</div></div>
+</div></div>
+<div class="draw-store" data-draw-city="高雄市" data-draw-start-time="11:00"><div class="draw-store-name">Funbox－高雄大立</div><div class="draw-start">抽選/購買時間：2026/12/04 11:00～2026/12/05 20:30</div><div class="draw-items">
+<div class="draw-item draw-item-clickable" data-draw-href="https://lin.ee/pXq29iO" data-draw-id="draw-roster-64-bx54-1204-1205" onclick="openDrawRow(event, this)" onkeydown="handleDrawRowKey(event, this)" role="link" tabindex="0"><div class="draw-product">BX-54 凱旋極神0-70LP</div></div>
+<div class="draw-item draw-item-clickable" data-draw-href="https://lin.ee/zPduZK4" data-draw-id="draw-roster-64-cx20-1204-1205" onclick="openDrawRow(event, this)" onkeydown="handleDrawRowKey(event, this)" role="link" tabindex="0"><div class="draw-product">CX-20 豪華改造組C</div></div>
+</div></div>
+<div class="draw-store" data-draw-city="高雄市" data-draw-start-time="11:00"><div class="draw-store-name">Funbox－義大二館</div><div class="draw-start">抽選/購買時間：2026/12/04 11:00～2026/12/05 21:00</div><div class="draw-items">
+<div class="draw-item draw-item-clickable" data-draw-href="https://lin.ee/PIyaIMv" data-draw-id="draw-roster-65-bx54-1204-1205" onclick="openDrawRow(event, this)" onkeydown="handleDrawRowKey(event, this)" role="link" tabindex="0"><div class="draw-product">BX-54 凱旋極神0-70LP</div></div>
+<div class="draw-item draw-item-clickable" data-draw-href="https://lin.ee/oNOREaA" data-draw-id="draw-roster-65-cx20-1204-1205" onclick="openDrawRow(event, this)" onkeydown="handleDrawRowKey(event, this)" role="link" tabindex="0"><div class="draw-product">CX-20 豪華改造組C</div></div>
+</div></div>
+<div class="draw-store" data-draw-city="高雄市" data-draw-start-time="11:00"><div class="draw-store-name">Funbox－義享天地</div><div class="draw-start">抽選/購買時間：2026/12/04 11:00～2026/12/05 21:00</div><div class="draw-items">
+<div class="draw-item draw-item-clickable" data-draw-href="https://lin.ee/VVM2FNW" data-draw-id="draw-roster-66-bx54-1204-1205" onclick="openDrawRow(event, this)" onkeydown="handleDrawRowKey(event, this)" role="link" tabindex="0"><div class="draw-product">BX-54 凱旋極神0-70LP</div></div>
+<div class="draw-item draw-item-clickable" data-draw-href="https://lin.ee/UZDpkru" data-draw-id="draw-roster-66-cx20-1204-1205" onclick="openDrawRow(event, this)" onkeydown="handleDrawRowKey(event, this)" role="link" tabindex="0"><div class="draw-product">CX-20 豪華改造組C</div></div>
+</div></div>
+<div class="draw-store" data-draw-city="高雄市" data-draw-start-time="11:00"><div class="draw-store-name">Funbox－大魯閣新光</div><div class="draw-start">抽選/購買時間：2026/12/04 11:00～2026/12/05 21:00</div><div class="draw-items">
+<div class="draw-item draw-item-clickable" data-draw-href="https://lin.ee/T9d4xtg" data-draw-id="draw-roster-67-bx54-1204-1205" onclick="openDrawRow(event, this)" onkeydown="handleDrawRowKey(event, this)" role="link" tabindex="0"><div class="draw-product">BX-54 凱旋極神0-70LP</div></div>
+<div class="draw-item draw-item-clickable" data-draw-href="https://lin.ee/8ZtErs1" data-draw-id="draw-roster-67-cx20-1204-1205" onclick="openDrawRow(event, this)" onkeydown="handleDrawRowKey(event, this)" role="link" tabindex="0"><div class="draw-product">CX-20 豪華改造組C</div></div>
+</div></div>
+<div class="draw-store" data-draw-city="高雄市" data-draw-start-time="10:00"><div class="draw-store-name">來玩聚－新楠店</div><div class="draw-start">抽選/購買時間：2026/12/04 10:00～2026/12/05 21:00</div><div class="draw-items">
+<div class="draw-item draw-item-clickable" data-draw-href="https://lin.ee/58Q07V4" data-draw-id="draw-roster-68-bx54-1204-1205" onclick="openDrawRow(event, this)" onkeydown="handleDrawRowKey(event, this)" role="link" tabindex="0"><div class="draw-product">BX-54 凱旋極神0-70LP</div></div>
+<div class="draw-item draw-item-clickable" data-draw-href="https://lin.ee/wOssFZG" data-draw-id="draw-roster-68-cx20-1204-1205" onclick="openDrawRow(event, this)" onkeydown="handleDrawRowKey(event, this)" role="link" tabindex="0"><div class="draw-product">CX-20 豪華改造組C</div></div>
+</div></div>
+<div class="draw-store" data-draw-city="高雄市" data-draw-start-time="10:00"><div class="draw-store-name">來玩聚－楠梓家樂福</div><div class="draw-start">抽選/購買時間：2026/12/04 10:00～2026/12/05 21:00</div><div class="draw-items">
+<div class="draw-item draw-item-clickable" data-draw-href="https://lin.ee/rBGnj1r" data-draw-id="draw-roster-69-bx54-1204-1205" onclick="openDrawRow(event, this)" onkeydown="handleDrawRowKey(event, this)" role="link" tabindex="0"><div class="draw-product">BX-54 凱旋極神0-70LP</div></div>
+<div class="draw-item draw-item-clickable" data-draw-href="https://lin.ee/zLUY77C" data-draw-id="draw-roster-69-cx20-1204-1205" onclick="openDrawRow(event, this)" onkeydown="handleDrawRowKey(event, this)" role="link" tabindex="0"><div class="draw-product">CX-20 豪華改造組C</div></div>
+</div></div>
+<div class="draw-store" data-draw-city="高雄市" data-draw-start-time="11:00"><div class="draw-store-name">來玩聚－鳳山家樂福</div><div class="draw-start">抽選/購買時間：2026/12/04 11:00～2026/12/05 21:00</div><div class="draw-items">
+<div class="draw-item draw-item-clickable" data-draw-href="https://lin.ee/td3YhrA" data-draw-id="draw-roster-70-bx54-1204-1205" onclick="openDrawRow(event, this)" onkeydown="handleDrawRowKey(event, this)" role="link" tabindex="0"><div class="draw-product">BX-54 凱旋極神0-70LP</div></div>
+<div class="draw-item draw-item-clickable" data-draw-href="https://lin.ee/sTNVsBz" data-draw-id="draw-roster-70-cx20-1204-1205" onclick="openDrawRow(event, this)" onkeydown="handleDrawRowKey(event, this)" role="link" tabindex="0"><div class="draw-product">CX-20 豪華改造組C</div></div>
+</div></div>
+</div>
+<div class="draw-city-group" data-draw-city-group="屏東縣">
+<div class="draw-city" data-draw-city-heading="屏東縣">屏東縣</div>
+<div class="draw-store" data-draw-city="屏東縣" data-draw-start-time="11:00"><div class="draw-store-name">Funbox－屏東太平洋</div><div class="draw-start">抽選時間：2026/12/04 11:00～2026/12/05 21:00</div><div class="draw-items">
+<div class="draw-item draw-item-clickable" data-draw-href="https://lin.ee/PKYZT66" data-draw-id="draw-roster-71-bx54-1204-1205" onclick="openDrawRow(event, this)" onkeydown="handleDrawRowKey(event, this)" role="link" tabindex="0"><div class="draw-product">BX-54 凱旋極神</div></div>
+<div class="draw-item draw-item-clickable" data-draw-href="https://lin.ee/ZnmkjOT" data-draw-id="draw-roster-71-cx20-1204-1205" onclick="openDrawRow(event, this)" onkeydown="handleDrawRowKey(event, this)" role="link" tabindex="0"><div class="draw-product">CX-20 豪華改造組C</div></div>
+</div></div>
+<div class="draw-store" data-draw-city="屏東縣" data-draw-start-time="11:00"><div class="draw-store-name">Funbox－屏東環球</div><div class="draw-start">抽選/購買時間：2026/12/04 11:00～2026/12/05 21:00</div><div class="draw-items">
+<div class="draw-item draw-item-clickable" data-draw-href="https://lin.ee/Qar4jlB" data-draw-id="draw-roster-72-bx54-1204-1205" onclick="openDrawRow(event, this)" onkeydown="handleDrawRowKey(event, this)" role="link" tabindex="0"><div class="draw-product">BX-54 凱旋極神0-70LP</div></div>
+<div class="draw-item draw-item-clickable" data-draw-href="https://lin.ee/8PDdZtj" data-draw-id="draw-roster-72-cx20-1204-1205" onclick="openDrawRow(event, this)" onkeydown="handleDrawRowKey(event, this)" role="link" tabindex="0"><div class="draw-product">CX-20 豪華改造組C</div></div>
+</div></div>
+<div class="draw-store" data-draw-city="屏東縣" data-draw-start-time="11:00"><div class="draw-store-name">來玩聚－新屏家樂福</div><div class="draw-start">抽選/購買時間：2026/12/04 11:00～2026/12/05 20:00</div><div class="draw-items"><div class="draw-item draw-item-clickable" data-draw-href="https://lin.ee/S3HfB31" data-draw-id="draw-playtogether-xinping-bx54-1204" onclick="openDrawRow(event, this)" onkeydown="handleDrawRowKey(event, this)" role="link" tabindex="0"><div class="draw-product">BX-54 凱旋極神0-70LP</div></div><div class="draw-item draw-item-clickable" data-draw-href="https://lin.ee/Yf6OnpX" data-draw-id="draw-playtogether-xinping-cx20-1204" onclick="openDrawRow(event, this)" onkeydown="handleDrawRowKey(event, this)" role="link" tabindex="0"><div class="draw-product">CX-20 豪華改造組C</div></div></div></div>
+</div>
+<div class="draw-city-group" data-draw-city-group="宜蘭縣">
+<div class="draw-city" data-draw-city-heading="宜蘭縣">宜蘭縣</div>
+<div class="draw-store" data-draw-city="宜蘭縣" data-draw-start-time="11:00"><div class="draw-store-name">Funbox－新月廣場</div><div class="draw-start">抽選開放：2026/12/04 11:00；購買資格券有效期間：2026/12/04 11:00～22:00、2026/12/05 11:00～21:00</div><div class="draw-items">
+<div class="draw-item draw-item-clickable" data-draw-href="https://lin.ee/vRaRohUS" data-draw-id="draw-funbox-yilan-xinyue-bx54-1204" onclick="openDrawRow(event, this)" onkeydown="handleDrawRowKey(event, this)" role="link" tabindex="0"><div class="draw-product">BX-54 凱旋極神0-70LP</div></div>
+<div class="draw-item draw-item-clickable" data-draw-href="https://lin.ee/YOu8gvO" data-draw-id="draw-funbox-yilan-xinyue-cx20-1204" onclick="openDrawRow(event, this)" onkeydown="handleDrawRowKey(event, this)" role="link" tabindex="0"><div class="draw-product">CX-20 豪華改造組C</div></div>
+</div></div>
+</div>
+<div class="draw-city-group" data-draw-city-group="花蓮縣">
+<div class="draw-city" data-draw-city-heading="花蓮縣">花蓮縣</div>
+<div class="draw-store" data-draw-city="花蓮縣" data-draw-start-time="11:00"><div class="draw-store-name">Funbox－花蓮遠東</div><div class="draw-start">抽選開始時間：2026/12/04 11:00</div><div class="draw-items">
+<div class="draw-item draw-item-clickable" data-draw-href="https://lin.ee/TLfwFg0" data-draw-id="draw-funbox-hualien-bx54-1204" onclick="openDrawRow(event, this)" onkeydown="handleDrawRowKey(event, this)" role="link" tabindex="0"><div class="draw-product">BX-54 凱旋極神</div></div>
+<div class="draw-item draw-item-clickable" data-draw-href="https://lin.ee/Z6BIuBW" data-draw-id="draw-funbox-hualien-cx20-1204" onclick="openDrawRow(event, this)" onkeydown="handleDrawRowKey(event, this)" role="link" tabindex="0"><div class="draw-product">CX-20 豪華改造組</div></div>
+</div></div>
+</div>
+<div class="draw-city-group" data-draw-city-group="台東縣">
+<div class="draw-city" data-draw-city-heading="台東縣">台東縣</div>
+<div class="draw-store" data-draw-city="台東縣" data-draw-start-time="11:00"><div class="draw-store-name">Funbox－台東秀泰</div><div class="draw-start">抽選時間：2026/12/04 11:00～2026/12/05 21:00</div><div class="draw-items"><div class="draw-item draw-item-clickable" data-draw-href="https://lin.ee/pvHeH3E" data-draw-id="draw-roster-76-bx54-1204-1205" onclick="openDrawRow(event, this)" onkeydown="handleDrawRowKey(event, this)" role="link" tabindex="0"><div class="draw-product">BX-54 凱旋極神0-70LP</div></div><div class="draw-item draw-item-clickable" data-draw-href="https://lin.ee/XKdDbYp" data-draw-id="draw-roster-76-cx20-1204-1205" onclick="openDrawRow(event, this)" onkeydown="handleDrawRowKey(event, this)" role="link" tabindex="0"><div class="draw-product">CX-20 豪華改造組C</div></div></div></div>
+<div class="draw-store" data-draw-city="台東縣" data-draw-start-time="11:00"><div class="draw-store-name">來玩聚－台東家樂福</div><div class="draw-start">抽選/購買時間：2026/12/04 11:00～2026/12/05 20:00</div><div class="draw-items">
+<div class="draw-item draw-item-clickable" data-draw-href="https://lin.ee/5ShBl3r" data-draw-id="draw-roster-77-bx54-1204-1205" onclick="openDrawRow(event, this)" onkeydown="handleDrawRowKey(event, this)" role="link" tabindex="0"><div class="draw-product">BX-54 凱旋極神0-70LP</div></div>
+<div class="draw-item draw-item-clickable" data-draw-href="https://lin.ee/WI8Rdx4" data-draw-id="draw-roster-77-cx20-1204-1205" onclick="openDrawRow(event, this)" onkeydown="handleDrawRowKey(event, this)" role="link" tabindex="0"><div class="draw-product">CX-20 豪華改造組C</div></div>
+</div></div>
+</div>
+<div class="draw-city-group" data-draw-city-group="澎湖縣">
+<div class="draw-city" data-draw-city-heading="澎湖縣">澎湖縣</div>
+<div class="draw-store" data-draw-city="澎湖縣" data-draw-start-time=""><div class="draw-store-name">Funbox－澎坊商場</div><div class="draw-start">抽選時間：待公告</div><div class="draw-items">
+<div class="draw-item draw-item-pending" data-draw-id="draw-roster-78-bx54-1204-1205" data-draw-pending="true"><div class="draw-product">BX-54 凱旋極神</div><span class="draw-pending-label">待補網址</span></div>
+<div class="draw-item draw-item-pending" data-draw-id="draw-roster-78-cx20-1204-1205" data-draw-pending="true"><div class="draw-product">CX-20 豪華改造組</div><span class="draw-pending-label">待補網址</span></div>
+</div></div>
+</div>
+</div></div>
+<script id="default-missing-draw-time-to-1100">
+// 本週未提供開始時刻的門市，先統一預設為 11:00；新加入的空白時刻門市也會套用。
+(function(){
+    document.querySelectorAll("#page-draws .draw-store").forEach(function(store){
+        // 尚未提供抽選網址的預備商品框，時間維持「待公告」，不套用預設開抽時間。
+        if (!store.querySelector(".draw-item[data-draw-href]")) return;
+        var time = String(store.getAttribute("data-draw-start-time") || "").trim();
+        if (time) return;
+        store.setAttribute("data-draw-start-time", "11:00");
+        var startEl = store.querySelector(".draw-start");
+        if (startEl) {
+            var text = startEl.textContent || "";
+            text = text.replace(/抽選\/販售日期：(202\d\/\d{1,2}\/\d{1,2})～/, "抽選/販售時間：$1 11:00～");
+            text = text.replace(/（公告未標示開始時刻）/g, "");
+            startEl.textContent = text;
+        }
+    });
+})();
+</script>
+<script>
+
+        function findDrawRowById(id) {
+            if (!id) return null;
+            const rows = document.querySelectorAll('#page-draws .draw-item[data-draw-id]');
+            for (const row of rows) {
+                if (row.getAttribute('data-draw-id') === id) return row;
+            }
+            return null;
+        }
+
+        function markDrawVisited(id) {
+            const row = findDrawRowById(id);
+            if (!row) return;
+
+            // 點下去當下就直接變灰；即使下一秒離開頁面，狀態也已寫入 localStorage。
+            row.classList.add('quick-drawn');
+
+            // 以「列 ID」保存，避免同一個 URL 被誤貼到兩個不同商品時兩列一起變灰。
+            let visited = [];
+            try {
+                visited = JSON.parse(localStorage.getItem('visited_draw_links_1204_1205') || '[]');
+                if (!Array.isArray(visited)) visited = [];
+            } catch (e) { visited = []; }
+            if (!visited.includes(id)) visited.push(id);
+            try {
+                localStorage.setItem('visited_draw_links_1204_1205', JSON.stringify(visited));
+            } catch (e) {}
+
+            // 連續抽選仍以 URL 為主，因此同步寫入網址紀錄。
+            try {
+                const key = 'funbox_continuous_draw_1204_1205_drawn';
+                const map = JSON.parse(localStorage.getItem(key) || '{}') || {};
+                const href = row.getAttribute('data-draw-href');
+                if (href) {
+                    map[href] = true;
+                    localStorage.setItem(key, JSON.stringify(map));
+                }
+            } catch (e) {}
+
+            // 立即讓快速抽獎重新計算
+            if (typeof window.syncQuickDrawRegion === 'function') {
+                window.syncQuickDrawRegion(window.funboxSelectedDrawRegion || 'all');
+            }
+            if (typeof window.syncQuickDrawProduct === 'function') {
+                window.syncQuickDrawProduct(window.funboxSelectedDrawProduct || 'all');
+            }
+            if (typeof window.syncQuickDrawTime === 'function') {
+                window.syncQuickDrawTime(window.funboxSelectedDrawTime || 'all');
+            }
+        }
+
+        function restoreDrawVisited() {
+            let visited = [];
+            let drawnMapForQuick = {};
+            try {
+                visited = JSON.parse(localStorage.getItem('visited_draw_links_1204_1205') || '[]');
+                if (!Array.isArray(visited)) visited = [];
+            } catch (e) { visited = []; }
+            try {
+                drawnMapForQuick = JSON.parse(
+                    localStorage.getItem('funbox_continuous_draw_1204_1205_drawn') || '{}'
+                ) || {};
+            } catch (e) { drawnMapForQuick = {}; }
+
+            document.querySelectorAll('#page-draws .draw-item[data-draw-id]').forEach(row => {
+                const id = row.getAttribute('data-draw-id');
+                const href = row.getAttribute('data-draw-href');
+                const doneById = !!(id && visited.includes(id));
+                const doneByUrl = !!(href && drawnMapForQuick[href]);
+
+                if (doneById || doneByUrl) {
+                    row.classList.add('quick-drawn');
+                    // 舊版只有 URL 紀錄時，順便補回 row id；之後重整更穩定。
+                    if (id && !visited.includes(id)) visited.push(id);
+                }
+            });
+
+            try {
+                localStorage.setItem('visited_draw_links_1204_1205', JSON.stringify(visited));
+            } catch (e) {}
+        }
+
+        window.restoreDrawVisited = restoreDrawVisited;
+
+        // 手機瀏覽器／LINE 內建瀏覽器按「返回」時常走 bfcache，不一定重新觸發 load。
+        // 因此多掛幾個安全的恢復時機，確保抽過的列回來一定重新變灰。
+        window.addEventListener('pageshow', function () { restoreDrawVisited(); });
+        window.addEventListener('focus', function () { restoreDrawVisited(); });
+        document.addEventListener('visibilitychange', function () {
+            if (!document.hidden) restoreDrawVisited();
+        });
+
+        function filterDrawRegion(region, btnElement) {
+            document.querySelectorAll('#page-draws .draw-filter-btn-group .filter-btn')
+                .forEach(btn => btn.classList.remove('active'));
+            if (btnElement) btnElement.classList.add('active');
+
+            document.querySelectorAll('#page-draws .draw-city-group').forEach(group => {
+                const city = group.getAttribute('data-draw-city-group');
+                group.style.display = (region === 'all' || city === region) ? '' : 'none';
+            });
+
+            // 記住上次選擇的縣市，重新整理後維持原本位置。
+            try {
+                localStorage.setItem('funbox_selected_draw_region', region);
+            } catch (e) {}
+        }
+
+        window.onload = function() {
+            // 重新整理後恢復上次選擇的縣市，而不是每次都回到「全部」。
+            let savedRegion = 'all';
+            try {
+                savedRegion = localStorage.getItem('funbox_selected_draw_region') || 'all';
+            } catch (e) {}
+
+            const drawButtons = document.querySelectorAll('#page-draws .draw-filter-btn-group .filter-btn');
+            let savedButton = null;
+            drawButtons.forEach(btn => {
+                const match = btn.getAttribute('onclick') || '';
+                if (match.includes("'" + savedRegion + "'")) {
+                    savedButton = btn;
+                }
+            });
+
+            if (!savedButton) {
+                savedRegion = 'all';
+                savedButton = document.querySelector('#page-draws .draw-filter-btn-group .filter-btn');
+            }
+            filterDrawRegion(savedRegion, savedButton);
+
+            restoreDrawVisited();
+        };
+    </script>
+<script>
+/* ===== Funbox 連續抽選模式：依商品開始時間自動判斷 ===== */
+(function () {
+    "use strict";
+
+    var DRAWN_KEY = "funbox_continuous_draw_1204_1205_drawn";
+    // 將舊版「已變灰／已點過」的抽獎按鈕同步到快速抽選紀錄。
+    // 同一個網址下，換 HTML 不會清掉 localStorage；這裡把舊紀錄補進新的 DRAWN_KEY。
+    function migrateLegacyDrawnRecords() {
+        var map = drawnMap();
+        var changed = false;
+
+        document.querySelectorAll("#page-draws .draw-item").forEach(function (itemEl) {
+            var linkEl = itemEl.querySelector(".draw-link");
+            var href = (itemEl.getAttribute("data-draw-href") || (linkEl && linkEl.href) || "");
+            if (!href) return;
+
+            var isLegacyGray = itemEl.classList.contains("quick-drawn");
+
+            if (linkEl) {
+                var computed = window.getComputedStyle(linkEl);
+                var bg = (computed.backgroundColor || "").replace(/\s/g, "");
+                isLegacyGray =
+                    isLegacyGray ||
+                    linkEl.classList.contains("clicked") ||
+                    linkEl.classList.contains("quick-drawn") ||
+                    bg === "rgb(160,160,160)" ||
+                    bg === "rgb(169,169,169)" ||
+                    bg === "rgb(217,217,217)";
+            }
+
+            if (isLegacyGray && !map[href]) {
+                map[href] = true;
+                changed = true;
+            }
+        });
+
+        if (changed) {
+            writeJson(DRAWN_KEY, map);
+        }
+
+        return changed;
+    }
+
+    var stores = [];
+    var currentCity = "all";
+    var currentProduct = "all";
+    var currentTime = "all";
+    var currentItem = null;
+
+    // ===== 自動連續抽選：偵測離開抽獎頁後回到本頁 =====
+    // 使用者第一次必須自己按按鈕開啟；之後只要抽獎頁關閉、原頁重新取得焦點，
+    // 就把上一筆標記完成並自動導向下一個 lin.ee。
+    var autoDrawEnabled = false;
+    var pendingAutoItem = null;
+    var drawPageWasLeft = false;
+    var returnHandling = false;
+    var lastAutoOpenAt = 0;
+    var AUTO_RETURN_MIN_MS = 700;
+    var AUTO_NEXT_DELAY_KEY = "funbox_auto_next_delay_ms";
+    var AUTO_NEXT_DELAY_OPTIONS = [500, 1000, 1500, 2000, 2500, 3000, 5000];
+    var AUTO_NEXT_DELAY_MS = 2000;
+    try {
+        var savedAutoNextDelay = parseInt(localStorage.getItem(AUTO_NEXT_DELAY_KEY), 10);
+        if (AUTO_NEXT_DELAY_OPTIONS.indexOf(savedAutoNextDelay) !== -1) {
+            AUTO_NEXT_DELAY_MS = savedAutoNextDelay;
+        }
+    } catch (e) {}
+    var autoNextTimer = null;
+    var autoCountdownTimer = null;
+
+    // 固定抽獎視窗模式：所有抽獎連結都盡量重用同一個 named window。
+    // 若 LINE / 手機瀏覽器把該視窗真的關閉，下一次仍會嘗試重新開啟；
+    // 若被 popup 規則阻擋，再退回原頁直接跳轉。
+    var DRAW_WINDOW_NAME = "funboxDrawWindow";
+    var drawWindowRef = null;
+
+    function openOrReuseDrawWindow(url) {
+        if (!url) return null;
+
+        // 先重用目前還活著的視窗，這種情況通常不需要再建立 popup。
+        try {
+            if (drawWindowRef && !drawWindowRef.closed) {
+                drawWindowRef.location.href = url;
+                try { drawWindowRef.focus(); } catch (ignore) {}
+                return drawWindowRef;
+            }
+        } catch (e) {
+            // 跨來源頁面可能限制部分屬性，改走 named window。
+        }
+
+        // 同一個 name 會優先重用既有 browsing context。
+        try {
+            drawWindowRef = window.open(url, DRAW_WINDOW_NAME);
+            if (drawWindowRef) {
+                try { drawWindowRef.focus(); } catch (ignore) {}
+                return drawWindowRef;
+            }
+        } catch (e) {}
+
+        return null;
+    }
+
+    // 從下方清單直接點任意一筆時，改成「從該筆之後」依目前畫面順序往下抽，
+    // 不會又跳回整份清單最上面。
+    var lowerRowSequenceMode = false;
+
+    function $id(id) { return document.getElementById(id); }
+
+    // 預設一定是手動模式。只有使用者明確切到「自動連抽」才會啟用連續跳轉。
+    window.funboxDrawMode = "manual";
+
+    function formatAutoDelay(ms) {
+        var seconds = ms / 1000;
+        return (Number.isInteger(seconds) ? seconds.toFixed(0) : seconds.toFixed(1)) + " 秒";
+    }
+
+    function setAutoNextDelay(value) {
+        var delay = parseInt(value, 10);
+        if (AUTO_NEXT_DELAY_OPTIONS.indexOf(delay) === -1) return;
+
+        AUTO_NEXT_DELAY_MS = delay;
+        try {
+            localStorage.setItem(AUTO_NEXT_DELAY_KEY, String(delay));
+        } catch (e) {}
+
+        var select = $id("drawAutoDelaySelect");
+        if (select) select.value = String(delay);
+        updateDrawModeUi();
+    }
+
+    function updateDrawModeUi() {
+        var manualBtn = $id("drawModeManual");
+        var autoBtn = $id("drawModeAuto");
+        var desc = $id("drawModeDesc");
+        var isAuto = window.funboxDrawMode === "auto";
+
+        if (manualBtn) manualBtn.classList.toggle("active", !isAuto);
+        if (autoBtn) autoBtn.classList.toggle("active", isAuto);
+        if (desc) {
+            desc.textContent = isAuto
+                ? "自動模式：從你點的那一筆開始，抽完返回後等待 " + formatAutoDelay(AUTO_NEXT_DELAY_MS) + "，再自動找下一個沒灰底的項目。"
+                : "手動模式：點哪一筆就只開哪一筆，不會自動跳下一個。";
+        }
+    }
+
+    window.setDrawMode = function (mode) {
+        mode = mode === "auto" ? "auto" : "manual";
+
+        if (mode === "manual" && autoDrawEnabled) {
+            stopAutoDraw();
+        }
+
+        window.funboxDrawMode = mode;
+        updateDrawModeUi();
+        setAutoStatus(mode === "auto"
+            ? "已啟用；請點選一筆抽選商品開始連抽"
+            : "已切回手動模式");
+
+        // 同頁跳轉的自動流程需要在返回 index 後知道原本是自動模式。
+        try {
+            if (mode === "auto") {
+                sessionStorage.setItem("funbox_draw_mode", "auto");
+            } else {
+                sessionStorage.removeItem("funbox_draw_mode");
+            }
+        } catch (e) {}
+    };
+
+    function setAutoStatus(text) {
+        var el = $id("continuousDrawAutoStatus");
+        if (el) el.textContent = "自動偵測：" + text;
+    }
+
+    function updateAutoControls() {
+        var stop = $id("continuousDrawStop");
+        if (stop) stop.disabled = !autoDrawEnabled;
+
+        var floatingStop = $id("continuousDrawFloatingStop");
+        if (floatingStop) {
+            floatingStop.style.display = autoDrawEnabled ? "block" : "none";
+        }
+    }
+
+    function clearAutoNextTimers() {
+        if (autoNextTimer) {
+            window.clearTimeout(autoNextTimer);
+            autoNextTimer = null;
+        }
+        if (autoCountdownTimer) {
+            window.clearInterval(autoCountdownTimer);
+            autoCountdownTimer = null;
+        }
+    }
+
+    function stopAutoDraw() {
+        clearAutoNextTimers();
+        autoDrawEnabled = false;
+        pendingAutoItem = null;
+        drawPageWasLeft = false;
+        returnHandling = false;
+        lowerRowSequenceMode = false;
+
+        try {
+            sessionStorage.removeItem("funbox_auto_draw_active");
+            sessionStorage.removeItem("funbox_auto_draw_pending_url");
+            sessionStorage.removeItem("funbox_auto_draw_lower_sequence");
+        } catch (e) {}
+
+        var floatingStop = $id("continuousDrawFloatingStop");
+        if (floatingStop) floatingStop.textContent = "⏹ 停止自動跳轉";
+        updateAutoControls();
+        setAutoStatus("已停止；目前進度已保留，可再點下面任意一筆繼續");
+    }
+
+
+    function collectStores() {
+        var result = [];
+
+        document.querySelectorAll("#page-draws .draw-store").forEach(function (storeEl) {
+            var city = storeEl.getAttribute("data-draw-city") || "未分類";
+            var startTime = storeEl.getAttribute("data-draw-start-time") || "";
+            var nameEl = storeEl.querySelector(".draw-store-name");
+            var name = nameEl ? nameEl.textContent.trim() : "";
+            var products = [];
+
+            storeEl.querySelectorAll(".draw-item").forEach(function (itemEl) {
+                var productEl = itemEl.querySelector(".draw-product");
+                var href = itemEl.getAttribute("data-draw-href") || "";
+                if (!productEl || !href) return;
+
+                products.push({
+                    product: productEl.textContent.trim(),
+                    url: href,
+                    element: itemEl,
+                    link: null
+                });
+            });
+
+            if (name && products.length) {
+                result.push({
+                    city: city,
+                    startTime: startTime,
+                    name: name,
+                    products: products,
+                    element: storeEl
+                });
+            }
+        });
+
+        return result;
+    }
+
+    function readJson(key) {
+        try { return JSON.parse(localStorage.getItem(key) || "{}"); }
+        catch (e) { return {}; }
+    }
+
+    function writeJson(key, value) {
+        try { localStorage.setItem(key, JSON.stringify(value)); } catch (e) {}
+    }
+
+    function drawnMap() {
+        return readJson(DRAWN_KEY);
+    }
+
+    function markDrawn(product) {
+        var map = drawnMap();
+        map[product.url] = true;
+        writeJson(DRAWN_KEY, map);
+
+        if (product.link) {
+            product.link.classList.add("clicked");
+        }
+        if (product.element) {
+            product.element.classList.add("quick-drawn");
+
+            // 快速抽與下方清單共用同一份「已抽過」紀錄。
+            // 同時寫入 row id，避免其他同步/篩選流程把灰色狀態洗掉。
+            var rowId = product.element.getAttribute("data-draw-id");
+            if (rowId) {
+                var visited = [];
+                try {
+                    visited = JSON.parse(localStorage.getItem("visited_draw_links_1204_1205") || "[]");
+                } catch (e) {}
+                if (!visited.includes(rowId)) {
+                    visited.push(rowId);
+                    try {
+                        localStorage.setItem("visited_draw_links_1204_1205", JSON.stringify(visited));
+                    } catch (e) {}
+                }
+            }
+        }
+    }
+
+    function isDrawn(product) {
+        if (!!drawnMap()[product.url]) return true;
+
+        // 保險：只要下方這筆已經變灰／點過，快速抽就一定略過。
+        if (product.link && product.link.classList.contains("clicked")) return true;
+        if (product.element && product.element.classList.contains("quick-drawn")) return true;
+
+        return false;
+    }
+
+    function syncDrawnRows() {
+        var map = drawnMap();
+        var visited = [];
+        try {
+            visited = JSON.parse(localStorage.getItem("visited_draw_links_1204_1205") || "[]");
+            if (!Array.isArray(visited)) visited = [];
+        } catch (e) { visited = []; }
+
+        stores.forEach(function (store) {
+            store.products.forEach(function (product) {
+                var rowId = product.element && product.element.getAttribute("data-draw-id");
+                var done = !!map[product.url] || !!(rowId && visited.includes(rowId));
+
+                if (done) {
+                    product.element.classList.add("quick-drawn");
+                    if (product.link) product.link.classList.add("clicked");
+                } else {
+                    // 只有兩份 localStorage 都沒有紀錄時才移除灰色，避免其他同步流程把狀態洗掉。
+                    product.element.classList.remove("quick-drawn");
+                    if (product.link) product.link.classList.remove("clicked");
+                }
+            });
+        });
+    }
+
+    // 支援商品名稱內的：
+    // （8/29 11:00才開始）
+    // （8/29 11:00開始）
+    // (8/29 11:00才開始)
+    function getProductStartTime(productText) {
+        var match = productText.match(
+            /[（(]\s*(\d{1,2})\s*\/\s*(\d{1,2})\s+([01]?\d|2[0-3]):([0-5]\d)\s*(?:才)?開始\s*[）)]/
+        );
+
+        if (!match) return null;
+
+        var now = new Date();
+        var year = now.getFullYear();
+        var month = parseInt(match[1], 10);
+        var day = parseInt(match[2], 10);
+        var hour = parseInt(match[3], 10);
+        var minute = parseInt(match[4], 10);
+
+        var start = new Date(year, month - 1, day, hour, minute, 0, 0);
+
+        // 跨年情況：例如目前 12 月、文字寫 1/2。
+        if (start.getTime() < now.getTime() && month < (now.getMonth() + 1) - 6) {
+            start.setFullYear(year + 1);
+        }
+
+        return start;
+    }
+
+    // 測試模式：不依公告日期或開始時間鎖住自動連抽。
+    // 以前的自動連抽允許在正式開抽前測試連結流程，因此這裡一律視為已開始。
+    function hasStarted(product) {
+        return true;
+    }
+
+    function storeHasStarted(store) {
+        return true;
+    }
+
+    // 讓一般抽獎列表中的指定時間商品即時切換。
+    // 例如「（8/29 10:00才開始）」：
+    // 10:00 前顯示灰色「尚未開始」，10:00 到後自動變成綠色「抽獎」。
+    function syncTimedDrawLinks() {
+        document.querySelectorAll('#page-draws .draw-link').forEach(function(linkEl){
+            linkEl.classList.remove('not-started');
+            linkEl.removeAttribute('aria-disabled');
+            linkEl.removeAttribute('tabindex');
+            if (linkEl.textContent.trim() === '尚未開始') linkEl.textContent = '抽獎';
+            linkEl.title = '';
+        });
+    }
+
+    function startTimedDrawWatcher() {
+        syncTimedDrawLinks();
+        setInterval(function () {
+            syncTimedDrawLinks();
+            if (typeof render === "function") {
+                render();
+            }
+        }, 1000);
+    }
+
+
+    function quickDrawModel(text) {
+        var m = String(text || "").toUpperCase().match(/\b(BXG|BGX|BX|UX|CX)\s*-\s*(\d{2})\b/);
+        if (!m) return "";
+        var prefix = m[1] === "BGX" ? "BXG" : m[1];
+        return prefix + "-" + m[2];
+    }
+
+    function quickDrawProductMatches(product) {
+        if (currentProduct === "all") return true;
+        return quickDrawModel(product.product) === currentProduct;
+    }
+
+    function filteredStores() {
+        return stores.filter(function (store) {
+            var cityMatches = currentCity === "all" || store.city === currentCity;
+            if (!cityMatches) return false;
+
+            var timeMatches = currentTime === "all" || (currentTime === "unknown" ? !String(store.startTime || "").trim() : store.startTime === currentTime);
+            if (!timeMatches) return false;
+
+            if (currentProduct === "all") return true;
+
+            return store.products.some(function (product) {
+                return quickDrawProductMatches(product);
+            });
+        });
+    }
+
+    // 從目前篩選結果中，找第一個尚未抽選的商品；不限制正式抽選日期，方便事前測試。
+    function findNextItem() {
+        var list = filteredStores();
+
+        for (var s = 0; s < list.length; s++) {
+            var store = list[s];
+            if (!storeHasStarted(store)) continue;
+
+            for (var p = 0; p < store.products.length; p++) {
+                var product = store.products[p];
+
+                if (!quickDrawProductMatches(product)) continue;
+                if (isDrawn(product)) continue;
+                if (!hasStarted(product)) continue;
+
+                return {
+                    store: store,
+                    product: product,
+                    storeIndex: s,
+                    productIndex: p
+                };
+            }
+        }
+
+        return null;
+    }
+
+    // 下方清單啟動模式：只找「剛完成那一筆之後」的下一筆。
+    // 仍尊重目前的縣市 / 商品 / 時間篩選，並略過已抽項目；不限制日期時間。
+    function findNextItemAfter(completedItem) {
+        if (!completedItem || !completedItem.product) return findNextItem();
+
+        var list = filteredStores();
+        var flat = [];
+
+        for (var s = 0; s < list.length; s++) {
+            var store = list[s];
+            if (!storeHasStarted(store)) continue;
+            for (var p = 0; p < store.products.length; p++) {
+                var product = store.products[p];
+                if (!quickDrawProductMatches(product)) continue;
+                flat.push({
+                    store: store,
+                    product: product,
+                    storeIndex: s,
+                    productIndex: p
+                });
+            }
+        }
+
+        var startIndex = -1;
+        for (var i = 0; i < flat.length; i++) {
+            if (flat[i].product === completedItem.product ||
+                flat[i].product.url === completedItem.product.url) {
+                startIndex = i;
+                break;
+            }
+        }
+
+        // 理論上點得到的 row 一定會在目前篩選結果內；若找不到則安全退回原模式。
+        if (startIndex < 0) return findNextItem();
+
+        for (var j = startIndex + 1; j < flat.length; j++) {
+            var candidate = flat[j];
+            if (isDrawn(candidate.product)) continue;
+            if (!hasStarted(candidate.product)) continue;
+            return candidate;
+        }
+
+        return null;
+    }
+
+    window.funboxContinuousDrawRefresh = render;
+function render() {
+        var list = filteredStores();
+        var candidate = findNextItem();
+        currentItem = candidate;
+
+        // 上方快速抽面板已移除；這個函式仍保留內部狀態更新，
+        // 讓下方直接點任意項目後的自動跳轉與篩選功能照常運作。
+        var progress = $id("continuousDrawProgress");
+        var storeEl = $id("continuousDrawStore");
+        var productEl = $id("continuousDrawProduct");
+        var open = $id("continuousDrawOpen");
+        var next = $id("continuousDrawNext");
+        if (!progress || !storeEl || !productEl || !open || !next) return;
+
+        if (!list.length) {
+            progress.textContent = "目前沒有可用的抽選資料";
+            storeEl.textContent = "";
+            productEl.textContent = "";
+            open.disabled = true;
+            next.disabled = true;
+            return;
+        }
+
+        if (!candidate) {
+            progress.textContent =
+                "目前沒有已開始且尚未抽的抽選";
+            storeEl.textContent = "";
+            productEl.textContent = "之後開始的項目會在開始時間到達後自動加入";
+            open.disabled = true;
+            next.disabled = true;
+            return;
+        }
+
+        progress.textContent =
+            "第 " + (candidate.storeIndex + 1) + " / " + list.length + " 家";
+
+        var matchedProductCount = candidate.store.products.filter(function (product) {
+            return quickDrawProductMatches(product);
+        }).length;
+
+        storeEl.textContent =
+            candidate.store.name + "　（" +
+            matchedProductCount + " 個符合篩選）";
+
+        productEl.textContent = candidate.product.product;
+
+        open.disabled = false;
+        next.disabled = false;
+        open.setAttribute("data-url", candidate.product.url);
+    }
+
+    function setCityFromTopFilter(region) {
+        currentCity = region || "all";
+        render();
+    }
+
+    function setProductFromTopFilter(product) {
+        currentProduct = product || "all";
+        render();
+    }
+
+    function setTimeFromTopFilter(time) {
+        currentTime = time || "all";
+        render();
+    }
+
+    // 對外公開，避免後面的篩選腳本覆蓋 filterDrawRegion / filterDrawProduct 後，
+    // 下方自動連抽仍能跟著目前篩選條件更新。
+    window.syncQuickDrawRegion = setCityFromTopFilter;
+    window.syncQuickDrawProduct = setProductFromTopFilter;
+    window.syncQuickDrawTime = setTimeFromTopFilter;
+
+    function armAutoDraw(item) {
+        if (!item || !item.product) return;
+        autoDrawEnabled = true;
+        updateAutoControls();
+        pendingAutoItem = item;
+        drawPageWasLeft = false;
+        returnHandling = false;
+        lastAutoOpenAt = Date.now();
+
+        setAutoStatus("已開啟抽選，等待 LINE 抽獎頁關閉");
+
+        try {
+            sessionStorage.setItem("funbox_auto_draw_active", "1");
+            sessionStorage.setItem("funbox_auto_draw_pending_url", item.product.url || "");
+        } catch (e) {}
+    }
+
+    function noteDrawPageLeft() {
+        if (!autoDrawEnabled || !pendingAutoItem) return;
+
+        // LINE 內建瀏覽器常常在點下 lin.ee 的瞬間就 blur。
+        // 這個 blur 正是我們要的「已離開原頁」訊號，不能再忽略。
+        drawPageWasLeft = true;
+        setAutoStatus("已偵測到離開原頁，等待回來");
+    }
+
+    function openNextAutomatically(item) {
+        if (!item || !item.product || !item.product.url) return;
+
+        lowerRowSequenceMode = true;
+        armAutoDraw(item);
+        try {
+            sessionStorage.setItem("funbox_auto_draw_lower_sequence", "1");
+        } catch (e) {}
+
+        setAutoStatus("正在用同一頁開啟下一個抽獎");
+
+        // 同頁跳轉模式：不建立新分頁 / 新視窗。
+        // 離開 index 前已把目前待抽網址存進 sessionStorage；
+        // 抽獎關閉 / 返回 index 後，會從 sessionStorage 恢復並繼續。
+        window.location.href = item.product.url;
+    }
+
+
+    function scheduleNextAutomatically(item) {
+        clearAutoNextTimers();
+
+        var scheduledDelay = AUTO_NEXT_DELAY_MS;
+        var deadline = Date.now() + scheduledDelay;
+        var floatingStop = $id("continuousDrawFloatingStop");
+
+        function updateCountdown() {
+            var remainingMs = Math.max(0, deadline - Date.now());
+            if (remainingMs <= 0 || !autoDrawEnabled) return;
+
+            var remainingSeconds = Math.ceil(remainingMs / 100) / 10;
+            var remainingText = Number.isInteger(remainingSeconds)
+                ? remainingSeconds.toFixed(0)
+                : remainingSeconds.toFixed(1);
+            setAutoStatus("已完成；" + remainingText + " 秒後開啟下一個（可按停止）");
+            var btn = $id("continuousDrawFloatingStop");
+            if (btn) btn.textContent = "⏹ 停止（" + remainingText + "秒）";
+        }
+
+        if (floatingStop) floatingStop.style.display = "block";
+        updateCountdown();
+        autoCountdownTimer = window.setInterval(updateCountdown, 100);
+
+        autoNextTimer = window.setTimeout(function () {
+            clearAutoNextTimers();
+            if (!autoDrawEnabled) {
+                returnHandling = false;
+                return;
+            }
+            var btn = $id("continuousDrawFloatingStop");
+            if (btn) btn.textContent = "⏹ 停止自動跳轉";
+            returnHandling = false;
+            openNextAutomatically(item);
+        }, scheduledDelay);
+    }
+
+    function handleReturnFromDraw() {
+        if (!autoDrawEnabled || !pendingAutoItem || !drawPageWasLeft || returnHandling) return;
+        if (document.hidden) return;
+        var elapsedSinceOpen = Date.now() - lastAutoOpenAt;
+        if (elapsedSinceOpen < AUTO_RETURN_MIN_MS) {
+            // 使用者很快關閉抽選分頁時，第一次 focus 可能早於 debounce 時間；
+            // 延後重試，避免錯過返回事件後自動連抽就停住。
+            window.setTimeout(handleReturnFromDraw, AUTO_RETURN_MIN_MS - elapsedSinceOpen + 80);
+            return;
+        }
+
+        returnHandling = true;
+        setAutoStatus("已偵測到返回，正在準備下一個");
+
+        var completedItem = pendingAutoItem;
+        pendingAutoItem = null;
+        drawPageWasLeft = false;
+
+        markDrawn(completedItem.product);
+        syncDrawnRows();
+        if (typeof window.restoreDrawVisited === "function") {
+            window.restoreDrawVisited();
+        }
+
+        var nextItem = lowerRowSequenceMode
+            ? findNextItemAfter(completedItem)
+            : findNextItem();
+        currentItem = nextItem;
+        render();
+
+        if (!nextItem || !nextItem.product) {
+            autoDrawEnabled = false;
+            lowerRowSequenceMode = false;
+            updateAutoControls();
+            returnHandling = false;
+            setAutoStatus("已到目前清單最後一筆，已停止自動連續抽選");
+            try {
+                sessionStorage.removeItem("funbox_auto_draw_active");
+                sessionStorage.removeItem("funbox_auto_draw_pending_url");
+            } catch (e) {}
+            return;
+        }
+
+        scheduleNextAutomatically(nextItem);
+    }
+
+    function openCurrent() {
+        if (!currentItem || !currentItem.product) return;
+
+        // 上方「開始」仍維持原本：從目前篩選中的第一個未抽項目開始。
+        lowerRowSequenceMode = false;
+
+        armAutoDraw(currentItem);
+        window.openFunboxDrawLink(currentItem.product.url);
+    }
+
+    function completeAndOpenNext() {
+        if (!currentItem || !currentItem.product) {
+            render();
+            return;
+        }
+
+        markDrawn(currentItem.product);
+        syncDrawnRows();
+
+        // 立即同步下方清單的灰色狀態，不必等重新整理。
+        if (typeof window.restoreDrawVisited === "function") {
+            window.restoreDrawVisited();
+        }
+
+        var nextItem = findNextItem();
+        currentItem = nextItem;
+        render();
+
+        if (nextItem && nextItem.product) {
+            // 手動備援按鈕仍由使用者手勢開新頁；同時重新啟用自動回來跳下一個。
+            armAutoDraw(nextItem);
+            window.openFunboxDrawLink(nextItem.product.url);
+        } else {
+            autoDrawEnabled = false;
+            pendingAutoItem = null;
+            updateAutoControls();
+            setAutoStatus("全部完成，已停止自動連續抽選");
+        }
+    }
+
+    // 讓下方任意一列都能直接成為自動連續抽選的起點。
+    // 自動連抽模式：使用新分頁開啟 lin.ee，保留原本抽籤頁。
+    window.startAutoDrawFromRow = function (row) {
+        if (window.funboxDrawMode !== "auto") return false;
+        if (!row) return false;
+
+        var href = row.getAttribute("data-draw-href") || "";
+        if (!href) return false;
+
+        var found = null;
+        var list = filteredStores();
+
+        for (var s = 0; s < list.length && !found; s++) {
+            var store = list[s];
+            for (var p = 0; p < store.products.length; p++) {
+                var product = store.products[p];
+                if (product.element === row || product.url === href) {
+                    found = {
+                        store: store,
+                        product: product,
+                        storeIndex: s,
+                        productIndex: p
+                    };
+                    break;
+                }
+            }
+        }
+
+        // 若目前篩選剛好不同步，仍允許從實際點到的 row 開始。
+        if (!found) {
+            for (var ss = 0; ss < stores.length && !found; ss++) {
+                var fallbackStore = stores[ss];
+                for (var pp = 0; pp < fallbackStore.products.length; pp++) {
+                    var fallbackProduct = fallbackStore.products[pp];
+                    if (fallbackProduct.element === row || fallbackProduct.url === href) {
+                        found = {
+                            store: fallbackStore,
+                            product: fallbackProduct,
+                            storeIndex: ss,
+                            productIndex: pp
+                        };
+                        break;
+                    }
+                }
+            }
+        }
+
+        if (!found) {
+            setAutoStatus("找不到這筆抽選資料，請重新整理頁面後再試");
+            return true;
+        }
+
+        clearAutoNextTimers();
+        lowerRowSequenceMode = true;
+        currentItem = found;
+        armAutoDraw(found);
+        try {
+            sessionStorage.setItem("funbox_auto_draw_lower_sequence", "1");
+        } catch (e) {}
+        setAutoStatus("已開啟第一筆；抽完請關閉抽選分頁或切回本頁，" + formatAutoDelay(AUTO_NEXT_DELAY_MS) + "後會開啟下一筆");
+
+        // 使用新分頁開啟 LINE，保留原本抽籤頁。
+        // 若瀏覽器將新分頁放在背景，請手動切回本頁以觸發下一筆。
+        window.openFunboxDrawLink(found.product.url);
+        return true;
+    };
+
+    function findItemByUrl(url) {
+        if (!url) return null;
+        for (var s = 0; s < stores.length; s++) {
+            var store = stores[s];
+            for (var p = 0; p < store.products.length; p++) {
+                var product = store.products[p];
+                if (product.url === url) {
+                    return {
+                        store: store,
+                        product: product,
+                        storeIndex: s,
+                        productIndex: p
+                    };
+                }
+            }
+        }
+        return null;
+    }
+
+    // 同頁模式返回 index 時，原本的 JavaScript 已被重新載入，
+    // 因此用 sessionStorage 找回「剛才正在抽的那一筆」。
+    // 找回後才把它標成完成，再依使用者設定的間隔倒數。
+    function resumeSamePageAutoDrawIfNeeded() {
+        var active = false;
+        var pendingUrl = "";
+        try {
+            active = sessionStorage.getItem("funbox_auto_draw_active") === "1";
+            pendingUrl = sessionStorage.getItem("funbox_auto_draw_pending_url") || "";
+        } catch (e) {}
+
+        if (!active || !pendingUrl) return false;
+
+        // 只有真的有尚未完成的自動連抽 session，返回時才恢復為自動模式；
+        // 平常重新開頁面仍維持「手動抽選」預設。
+        window.funboxDrawMode = "auto";
+        updateDrawModeUi();
+
+        var completedItem = findItemByUrl(pendingUrl);
+        if (!completedItem || !completedItem.product) {
+            stopAutoDraw();
+            return false;
+        }
+
+        autoDrawEnabled = true;
+        lowerRowSequenceMode = true;
+        pendingAutoItem = null;
+        drawPageWasLeft = false;
+        returnHandling = true;
+        updateAutoControls();
+
+        markDrawn(completedItem.product);
+        syncDrawnRows();
+        if (typeof window.restoreDrawVisited === "function") {
+            window.restoreDrawVisited();
+        }
+
+        var nextItem = findNextItemAfter(completedItem);
+        currentItem = nextItem;
+        render();
+
+        if (!nextItem || !nextItem.product) {
+            clearAutoNextTimers();
+            autoDrawEnabled = false;
+            lowerRowSequenceMode = false;
+            returnHandling = false;
+            try {
+                sessionStorage.removeItem("funbox_auto_draw_active");
+                sessionStorage.removeItem("funbox_auto_draw_pending_url");
+                sessionStorage.removeItem("funbox_auto_draw_lower_sequence");
+            } catch (e) {}
+            updateAutoControls();
+            setAutoStatus("已到目前清單最後一筆，已停止自動跳轉");
+            return true;
+        }
+
+        // 先清掉上一筆 pending；選定間隔到時 openNextAutomatically 會寫入下一筆。
+        try {
+            sessionStorage.removeItem("funbox_auto_draw_pending_url");
+        } catch (e) {}
+
+        returnHandling = false;
+        scheduleNextAutomatically(nextItem);
+        return true;
+    }
+
+    function hookTopCityButtons() {
+        var oldFilter = window.filterDrawRegion;
+
+        window.filterDrawRegion = function (region, btnElement) {
+            if (typeof oldFilter === "function") {
+                oldFilter(region, btnElement);
+            }
+            setCityFromTopFilter(region);
+        };
+    }
+
+    function hookTopProductFilter() {
+        var oldProductFilter = window.filterDrawProduct;
+
+        window.filterDrawProduct = function (product) {
+            if (typeof oldProductFilter === "function") {
+                oldProductFilter(product);
+            }
+            setProductFromTopFilter(product);
+        };
+    }
+
+    function hookTopTimeFilter() {
+        var oldTimeFilter = window.filterDrawTime;
+
+        window.filterDrawTime = function (time) {
+            if (typeof oldTimeFilter === "function") {
+                oldTimeFilter(time);
+            }
+            setTimeFromTopFilter(time);
+        };
+    }
+
+    function init() {
+        stores = collectStores();
+        currentCity = "all";
+        currentProduct = "all";
+        currentTime = "all";
+
+        try {
+            currentCity = localStorage.getItem("funbox_selected_draw_region") || "all";
+            currentProduct = localStorage.getItem("funbox_selected_draw_product") || "all";
+            currentTime = localStorage.getItem("funbox_selected_draw_time") || "all";
+        } catch (e) {}
+
+        migrateLegacyDrawnRecords();
+        syncDrawnRows();
+        // 以目前畫面實際選中的篩選為準，避免 localStorage 舊值造成
+        // 「畫面顯示全部，但內部篩選還留在台中市」。
+        var activeCityBtn = document.querySelector("#page-draws .draw-filter-btn-group .filter-btn.active");
+        if (activeCityBtn) {
+            var activeClick = activeCityBtn.getAttribute("onclick") || "";
+            var activeMatch = activeClick.match(/filterDrawRegion\('([^']+)'/);
+            if (activeMatch) currentCity = activeMatch[1];
+        }
+
+        var productSelect = document.getElementById("drawProductFilter");
+        if (productSelect) currentProduct = productSelect.value || "all";
+
+        var activeTimeBtn = document.querySelector(".time-filter-btn.active");
+        if (activeTimeBtn) currentTime = activeTimeBtn.getAttribute("data-time-filter") || "all";
+
+        render();
+        hookTopCityButtons();
+        hookTopProductFilter();
+        hookTopTimeFilter();
+
+        var autoDelaySelect = $id("drawAutoDelaySelect");
+        if (autoDelaySelect) {
+            autoDelaySelect.value = String(AUTO_NEXT_DELAY_MS);
+            autoDelaySelect.addEventListener("change", function () {
+                setAutoNextDelay(this.value);
+                setAutoStatus("下一抽間隔已設定為 " + formatAutoDelay(AUTO_NEXT_DELAY_MS));
+            });
+        }
+
+        // 一般進入頁面一律預設手動；如果稍後偵測到有效的自動連抽 session，
+        // resumeSamePageAutoDrawIfNeeded() 會再切回自動模式。
+        window.funboxDrawMode = "manual";
+        updateDrawModeUi();
+
+        // 自動模式啟動時顯示固定在右下角的停止鍵；
+        // 從很下面的店家開始時，不必再捲回上方才能停止。
+        if (!$id("continuousDrawFloatingStop")) {
+            var floatingStop = document.createElement("button");
+            floatingStop.id = "continuousDrawFloatingStop";
+            floatingStop.type = "button";
+            floatingStop.textContent = "⏹ 停止自動跳轉";
+            floatingStop.style.cssText = [
+                "display:none",
+                "position:fixed",
+                "right:14px",
+                "bottom:18px",
+                "z-index:99999",
+                "border:0",
+                "border-radius:999px",
+                "padding:12px 16px",
+                "background:#d9534f",
+                "color:#fff",
+                "font-size:14px",
+                "font-weight:800",
+                "box-shadow:0 4px 14px rgba(0,0,0,.25)",
+                "cursor:pointer"
+            ].join(";");
+            floatingStop.onclick = stopAutoDraw;
+            document.body.appendChild(floatingStop);
+        }
+
+        // 上方快速抽控制已移除；只保留下方清單自動連抽與右下角停止鍵。
+        var topOpen = $id("continuousDrawOpen");
+        var topNext = $id("continuousDrawNext");
+        var topStop = $id("continuousDrawStop");
+        if (topOpen) topOpen.onclick = openCurrent;
+        if (topNext) topNext.onclick = completeAndOpenNext;
+        if (topStop) topStop.onclick = stopAutoDraw;
+        updateAutoControls();
+        setAutoStatus("目前為手動模式；切換自動連抽後，點選商品即可開始");
+
+        // 如果剛從同頁抽獎返回，這裡會恢復上一筆並開始自訂間隔倒數。
+        // 成功恢復後不需要依賴 focus / visibilitychange 才能續抽。
+        resumeSamePageAutoDrawIfNeeded();
+
+        // 舊式事件偵測仍保留作相容性備援。
+        // 抽獎頁打開時原頁通常會 hidden / blur；抽完關閉後則 visible / focus。
+        // 兩組事件都監聽，兼容 LINE 內建瀏覽器與一般手機瀏覽器。
+        document.addEventListener("visibilitychange", function () {
+            if (document.hidden) {
+                noteDrawPageLeft();
+            } else {
+                window.setTimeout(handleReturnFromDraw, 80);
+            }
+        });
+        window.addEventListener("blur", noteDrawPageLeft);
+        window.addEventListener("focus", function () {
+            window.setTimeout(handleReturnFromDraw, 80);
+        });
+        window.addEventListener("pageshow", function () {
+            window.setTimeout(handleReturnFromDraw, 80);
+        });
+        window.addEventListener("pagehide", noteDrawPageLeft);
+
+        // 某些 LINE WebView 不會可靠送出 focus / visibilitychange，
+        // 但切去抽獎頁時會暫停原頁 JavaScript。回來後 setInterval 會出現
+        // 明顯的時間斷層；把這個「恢復執行」也當作返回訊號。
+        var lastResumeWatchdogTick = Date.now();
+        window.setInterval(function () {
+            var now = Date.now();
+            var gap = now - lastResumeWatchdogTick;
+            lastResumeWatchdogTick = now;
+
+            if (!autoDrawEnabled || !pendingAutoItem || returnHandling) return;
+            if (now - lastAutoOpenAt < AUTO_RETURN_MIN_MS) return;
+
+            if (gap >= 1800) {
+                setAutoStatus("偵測到 LINE WebView 恢復，準備下一個");
+                drawPageWasLeft = true;
+                window.setTimeout(handleReturnFromDraw, 80);
+            }
+        }, 300);
+
+        // Android WebView / Page Lifecycle 在部分版本會送 resume / freeze。
+        document.addEventListener("freeze", noteDrawPageLeft);
+        document.addEventListener("resume", function () {
+            drawPageWasLeft = true;
+            window.setTimeout(handleReturnFromDraw, 80);
+        });
+
+        startTimedDrawWatcher();
+    }
+
+    if (document.readyState === "loading") {
+        document.addEventListener("DOMContentLoaded", init);
+    } else {
+        init();
+    }
+})();
+</script>
+<script>
+(function(){
+    "use strict";
+
+    // ===== 三向聯動篩選：縣市 ↔ 商品 ↔ 時間 =====
+    // 三個條件都會互相限制可選範圍；真正套用時採 AND 關係。
+    window.funboxSelectedDrawRegion = "all";
+    window.funboxSelectedDrawProduct = "all";
+    window.funboxSelectedDrawTime = "all";
+
+    function normalizeModel(text){
+        var m = String(text || "").toUpperCase().match(/\b(BXG|BGX|BX|UX|CX)\s*-?\s*(\d{2})\b/);
+        if (!m) return "";
+        var prefix = m[1] === "BGX" ? "BXG" : m[1];
+        return prefix + "-" + m[2];
+    }
+
+    function getDrawStores(){
+        return Array.from(document.querySelectorAll("#page-draws .draw-store")).map(function(store){
+            var models = new Set();
+            var linkedItemCount = 0;
+            store.querySelectorAll(".draw-item").forEach(function(itemEl){
+                var href = String(itemEl.getAttribute("data-draw-href") || "").trim();
+                if (!/^https?:\/\/\S+$/i.test(href)) return;
+                linkedItemCount++;
+                var productEl = itemEl.querySelector(".draw-product");
+                var model = normalizeModel(productEl ? productEl.textContent : "");
+                if (model) models.add(model);
+            });
+            // 沒有任何有效抽選網址的門市不參與畫面、篩選數量或自動抽選清單。
+            if (!linkedItemCount) return null;
+            return {
+                el: store,
+                city: store.getAttribute("data-draw-city") || "",
+                time: store.getAttribute("data-draw-start-time") || "",
+                models: models
+            };
+        }).filter(Boolean);
+    }
+
+    function matches(store, region, product, time){
+        if (region !== "all" && store.city !== region) return false;
+        if (product !== "all" && !store.models.has(product)) return false;
+        if (time === "unknown") {
+            if (String(store.time || "").trim() !== "") return false;
+        } else if (time !== "all" && store.time !== time) {
+            return false;
+        }
+        return true;
+    }
+
+    function drawRegionFromButton(btn){
+        if (!btn) return "";
+        var click = btn.getAttribute("onclick") || "";
+        var m = click.match(/filterDrawRegion\('([^']+)'/);
+        return m ? m[1] : "";
+    }
+
+    function setStoredFilters(){
+        try {
+            localStorage.setItem("funbox_selected_draw_region", window.funboxSelectedDrawRegion || "all");
+            localStorage.setItem("funbox_selected_draw_product", window.funboxSelectedDrawProduct || "all");
+            localStorage.setItem("funbox_selected_draw_time", window.funboxSelectedDrawTime || "all");
+        } catch(e) {}
+    }
+
+    // 從目前條件中，盡量只解除造成「0 結果」的那一個條件。
+    // 這主要處理舊版 localStorage 遺留的無效組合；正常點按時通常不會觸發。
+    function reconcileSelections(stores){
+        var region = window.funboxSelectedDrawRegion || "all";
+        var product = window.funboxSelectedDrawProduct || "all";
+        var time = window.funboxSelectedDrawTime || "all";
+
+        if (stores.some(function(s){ return matches(s, region, product, time); })) {
+            return false;
+        }
+
+        // 優先保留縣市 + 時間，解除商品。
+        if (product !== "all" && stores.some(function(s){ return matches(s, region, "all", time); })) {
+            product = "all";
+        // 再優先保留縣市 + 商品，解除時間。
+        } else if (time !== "all" && stores.some(function(s){ return matches(s, region, product, "all"); })) {
+            time = "all";
+        // 如果是縣市造成無結果，保留商品 + 時間，解除縣市。
+        } else if (region !== "all" && stores.some(function(s){ return matches(s, "all", product, time); })) {
+            region = "all";
+        } else {
+            region = "all";
+            product = "all";
+            time = "all";
+        }
+
+        window.funboxSelectedDrawRegion = region;
+        window.funboxSelectedDrawProduct = product;
+        window.funboxSelectedDrawTime = time;
+        return true;
+    }
+
+    function syncActiveButtons(){
+        var region = window.funboxSelectedDrawRegion || "all";
+        var time = window.funboxSelectedDrawTime || "all";
+        var product = window.funboxSelectedDrawProduct || "all";
+
+        document.querySelectorAll("#page-draws .draw-filter-btn-group .filter-btn").forEach(function(btn){
+            btn.classList.toggle("active", drawRegionFromButton(btn) === region);
+        });
+
+        document.querySelectorAll("#page-draws .time-filter-btn").forEach(function(btn){
+            btn.classList.toggle("active", (btn.getAttribute("data-time-filter") || "all") === time);
+        });
+
+        var select = document.getElementById("drawProductFilter");
+        if (select) select.value = product;
+    }
+
+    function updateLinkedDrawFilterOptions(stores){
+        var region = window.funboxSelectedDrawRegion || "all";
+        var product = window.funboxSelectedDrawProduct || "all";
+        var time = window.funboxSelectedDrawTime || "all";
+
+        // 1) 縣市：依「商品 + 時間」決定哪些縣市可選；括號顯示該條件下的店家數。
+        document.querySelectorAll("#page-draws .draw-filter-btn-group .filter-btn").forEach(function(btn){
+            var candidateRegion = drawRegionFromButton(btn);
+            if (!candidateRegion) return;
+
+            var count = stores.filter(function(store){
+                return matches(store, candidateRegion, product, time);
+            }).length;
+
+            btn.style.display = (candidateRegion === "all" || count > 0) ? "" : "none";
+            btn.textContent = (candidateRegion === "all" ? "全部" : candidateRegion) + " (" + count + ")";
+        });
+
+        // 2) 商品：依目前抽選資料自動建立商品選項，再依「縣市 + 時間」篩選。
+        //    新的一期不需要沿用上一期的 BX 型號清單。
+        var select = document.getElementById("drawProductFilter");
+        if (select) {
+            var selectedProduct = product;
+            var modelSet = new Set();
+            stores.forEach(function(store){
+                store.models.forEach(function(model){ modelSet.add(model); });
+            });
+            var modelList = Array.from(modelSet).sort(function(a, b){
+                return a.localeCompare(b, "zh-Hant", {numeric:true});
+            });
+            select.innerHTML = '<option value="all">全部商品</option>';
+            modelList.forEach(function(model){
+                var option = document.createElement("option");
+                option.value = model;
+                option.textContent = model;
+                var available = stores.some(function(store){
+                    return matches(store, region, model, time);
+                });
+                option.hidden = !available;
+                option.disabled = !available;
+                option.style.display = available ? "" : "none";
+                select.appendChild(option);
+            });
+            if (modelSet.has(selectedProduct) || selectedProduct === "all") {
+                select.value = selectedProduct;
+            } else {
+                select.value = "all";
+            }
+        }
+
+        // 3) 時間：依「縣市 + 商品」決定可選時間；按鈕只顯示時間名稱，不顯示數量。
+        document.querySelectorAll("#page-draws .time-filter-btn").forEach(function(btn){
+            var candidateTime = btn.getAttribute("data-time-filter") || "all";
+            var count = stores.filter(function(store){
+                return matches(store, region, product, candidateTime);
+            }).length;
+            var label = candidateTime === "all" ? "全部時間" :
+                (candidateTime === "unknown" ? "未標示時間" : candidateTime);
+
+            btn.textContent = label;
+            btn.style.display = (candidateTime === "all" || count > 0) ? "" : "none";
+            btn.disabled = candidateTime !== "all" && count === 0;
+        });
+
+        syncActiveButtons();
+    }
+
+    function renderDrawList(stores){
+        var region = window.funboxSelectedDrawRegion || "all";
+        var product = window.funboxSelectedDrawProduct || "all";
+        var time = window.funboxSelectedDrawTime || "all";
+
+        document.querySelectorAll("#page-draws .draw-city-group").forEach(function(group){
+            var anyStoreVisible = false;
+            var city = group.getAttribute("data-draw-city-group") || "";
+
+            group.querySelectorAll(":scope > .draw-store").forEach(function(storeEl){
+                var store = stores.find(function(s){ return s.el === storeEl; });
+                if (!store) {
+                    storeEl.style.display = "none";
+                    return;
+                }
+
+                var storeAllowed = matches(store, region, "all", time);
+                var anyItemVisible = false;
+
+                storeEl.querySelectorAll(".draw-item").forEach(function(item){
+                    var href = String(item.getAttribute("data-draw-href") || "").trim();
+                    var hasValidLink = /^https?:\/\/\S+$/i.test(href);
+                    var productEl = item.querySelector(".draw-product");
+                    var model = normalizeModel(productEl ? productEl.textContent : "");
+                    var itemAllowed = hasValidLink && storeAllowed && (product === "all" || model === product);
+                    item.style.display = itemAllowed ? "" : "none";
+                    if (itemAllowed) anyItemVisible = true;
+                });
+
+                var showStore = (region === "all" || city === region) && storeAllowed && anyItemVisible;
+                storeEl.style.display = showStore ? "" : "none";
+                if (showStore) anyStoreVisible = true;
+            });
+
+            group.style.display = anyStoreVisible ? "" : "none";
+        });
+    }
+
+    window.applyDrawFilters = function(){
+        var stores = getDrawStores();
+        var repaired = reconcileSelections(stores);
+        if (repaired) setStoredFilters();
+
+        renderDrawList(stores);
+        updateLinkedDrawFilterOptions(stores);
+    };
+
+    window.filterDrawRegion = function(region){
+        window.funboxSelectedDrawRegion = region || "all";
+        try { localStorage.setItem("funbox_selected_draw_region", window.funboxSelectedDrawRegion); } catch(e) {}
+        window.applyDrawFilters();
+        if (typeof window.syncQuickDrawRegion === "function") {
+            window.syncQuickDrawRegion(window.funboxSelectedDrawRegion);
+        }
+    };
+
+    window.filterDrawProduct = function(product){
+        window.funboxSelectedDrawProduct = product || "all";
+        try { localStorage.setItem("funbox_selected_draw_product", window.funboxSelectedDrawProduct); } catch(e) {}
+        window.applyDrawFilters();
+        if (typeof window.syncQuickDrawProduct === "function") {
+            window.syncQuickDrawProduct(window.funboxSelectedDrawProduct);
+        }
+        if (typeof window.syncQuickDrawTime === "function") {
+            window.syncQuickDrawTime(window.funboxSelectedDrawTime);
+        }
+    };
+
+    window.filterDrawTime = function(time){
+        window.funboxSelectedDrawTime = time || "all";
+        try { localStorage.setItem("funbox_selected_draw_time", window.funboxSelectedDrawTime); } catch(e) {}
+        window.applyDrawFilters();
+        if (typeof window.syncQuickDrawTime === "function") {
+            window.syncQuickDrawTime(window.funboxSelectedDrawTime);
+        }
+    };
+
+    window.addEventListener("load", function(){
+        var stores = getDrawStores();
+        try {
+            window.funboxSelectedDrawRegion = localStorage.getItem("funbox_selected_draw_region") || "all";
+            window.funboxSelectedDrawProduct = localStorage.getItem("funbox_selected_draw_product") || "all";
+            window.funboxSelectedDrawTime = localStorage.getItem("funbox_selected_draw_time") || "all";
+        } catch(e) {
+            window.funboxSelectedDrawRegion = "all";
+            window.funboxSelectedDrawProduct = "all";
+            window.funboxSelectedDrawTime = "all";
+        }
+
+        // 舊版可能把「全部商品」存成空字串，這裡統一轉成 all。
+        if (!window.funboxSelectedDrawProduct) window.funboxSelectedDrawProduct = "all";
+        if (!window.funboxSelectedDrawTime) window.funboxSelectedDrawTime = "all";
+        if (!window.funboxSelectedDrawRegion) window.funboxSelectedDrawRegion = "all";
+
+        reconcileSelections(stores);
+        setStoredFilters();
+        window.applyDrawFilters();
+
+        if (typeof window.syncQuickDrawRegion === "function") {
+            window.syncQuickDrawRegion(window.funboxSelectedDrawRegion);
+        }
+        if (typeof window.syncQuickDrawProduct === "function") {
+            window.syncQuickDrawProduct(window.funboxSelectedDrawProduct);
+        }
+        if (typeof window.syncQuickDrawTime === "function") {
+            window.syncQuickDrawTime(window.funboxSelectedDrawTime);
+        }
+    });
+})();
+</script><script>
+(function(){
+    "use strict";
+
+    function rowStoreHasStarted(row) {
+        if (!row) return false;
+        var store = row.closest('.draw-store');
+        if (!store) return true;
+
+        var timeText = String(store.getAttribute('data-draw-start-time') || '').trim();
+        var tm = timeText.match(/^([01]?\d|2[0-3]):([0-5]\d)$/);
+        if (!tm) return true;
+
+        var now = new Date();
+        var year = now.getFullYear();
+        var month = now.getMonth() + 1;
+        var day = now.getDate();
+
+        var startEl = store.querySelector('.draw-start');
+        var startText = startEl ? startEl.textContent : '';
+        var dm = startText.match(/(20\d{2})\s*[\/.-]\s*(\d{1,2})\s*[\/.-]\s*(\d{1,2})/);
+        if (dm) {
+            year = parseInt(dm[1], 10);
+            month = parseInt(dm[2], 10);
+            day = parseInt(dm[3], 10);
+        }
+
+        var start = new Date(
+            year,
+            month - 1,
+            day,
+            parseInt(tm[1], 10),
+            parseInt(tm[2], 10),
+            0,
+            0
+        );
+        return now >= start;
+    }
+
+    window.funboxRowStoreHasStarted = rowStoreHasStarted;
+
+    window.openDrawRow = function(event, row) {
+    if (!row) return;
+
+    const href = row.getAttribute('data-draw-href');
+    const id = row.getAttribute('data-draw-id');
+    if (!href || !id) return;
+
+    // 預設手動模式：只開使用者點的這一筆，不啟動任何自動下一個。
+    if (window.funboxDrawMode !== 'auto') {
+        window.markDrawVisited(id);
+        window.openFunboxDrawLink(href);
+        return;
+    }
+
+    // 自動連抽模式：從使用者點的這一筆開始，返回後自動找下一個未灰項目。
+    if (typeof window.startAutoDrawFromRow === 'function') {
+        const started = window.startAutoDrawFromRow(row);
+        if (started) return;
+    }
+
+    // 保底：若自動模式尚未初始化，至少仍能正常開啟該筆。
+    window.markDrawVisited(id);
+    window.openFunboxDrawLink(href);
+};
+
+    // 抽籤商品不因開始時間而鎖定；資料列永遠保持可點擊。
+    function syncStoreStartLocks() {
+        document.querySelectorAll('#page-draws .draw-item').forEach(function(row){
+            row.classList.remove('not-started');
+            row.removeAttribute('aria-disabled');
+            row.setAttribute('tabindex', '0');
+        });
+    }
+
+    syncStoreStartLocks();
+    window.addEventListener('load', syncStoreStartLocks);
+
+    window.handleDrawRowKey = function(event, row) {
+    if (event.key === 'Enter' || event.key === ' ') {
+        event.preventDefault();
+        window.openDrawRow(event, row);
+    }
+};
+})();
+</script>
+<script>
+(function(){
+  // 從本機 HTML 開啟 LINE lin.ee 時，改用新分頁，避免 file:// 直接導向外部網址被瀏覽器封鎖。
+  window.openFunboxDrawLink = function(href) {
+    if (!href) return false;
+    var w = window.open(href, "_blank", "noopener,noreferrer");
+    return !!w;
+  };
+
+  window.openDrawRow = function(event, row) {
+    if (!row) return;
+    const href = row.getAttribute('data-draw-href');
+    const id = row.getAttribute('data-draw-id');
+    if (!href || !id) return;
+    if (window.funboxDrawMode !== 'auto') {
+      if (typeof window.markDrawVisited === 'function') window.markDrawVisited(id);
+      window.openFunboxDrawLink(href);
+      return;
+    }
+    if (typeof window.startAutoDrawFromRow === 'function') {
+      const started = window.startAutoDrawFromRow(row);
+      if (started) return;
+    }
+    if (typeof window.markDrawVisited === 'function') window.markDrawVisited(id);
+    window.openFunboxDrawLink(href);
+  };
+  window.handleDrawRowKey = function(event, row) {
+    if (event.key === 'Enter' || event.key === ' ') {
+      event.preventDefault();
+      window.openDrawRow(event, row);
+    }
+  };
+  function unlockDrawRows(){
+    document.querySelectorAll('#page-draws .draw-item').forEach(function(row){
+      row.classList.remove('not-started');
+      row.removeAttribute('aria-disabled');
+      row.setAttribute('tabindex','0');
+    });
+  }
+  unlockDrawRows();
+  window.addEventListener('load', unlockDrawRows);
+})();
+</script>
+<script>
+/* 隱藏修復功能：在「最後更新」文字 2 秒內快速點擊 3 下，重置所有已抽選灰底。
+   同時清除本期與舊版抽選紀錄，避免畫面和自動連抽狀態不同步。 */
+(function () {
+    "use strict";
+    const el = document.getElementById('hiddenDrawReset');
+    if (!el) return;
+
+    let taps = 0;
+    let tapTimer = null;
+    let noticeTimer = null;
+    const originalText = el.textContent;
+
+    function resetDrawGrayState() {
+        // 清除所有抽選期別的已抽紀錄，但保留好友清單、主題及自動抽選間隔設定。
+        const keys = [];
+        try {
+            for (let i = 0; i < localStorage.length; i++) {
+                const key = localStorage.key(i);
+                if (/^(funbox_continuous_draw_.*_drawn|visited_draw_links_.*)$/.test(key || '')) {
+                    keys.push(key);
+                }
+            }
+        } catch (e) {}
+        keys.forEach(function (key) {
+            try { localStorage.removeItem(key); } catch (e) {}
+        });
+
+        // 直接移除所有抽選列的灰底 class，避免只清到部分按鈕。
+        document.querySelectorAll('#page-draws .draw-item').forEach(function (row) {
+            row.classList.remove('quick-drawn');
+            row.querySelectorAll('.draw-link').forEach(function (link) {
+                link.classList.remove('clicked', 'quick-drawn');
+            });
+        });
+
+        // 呼叫原本的恢復流程，讓畫面與自動連抽重新同步。
+        try {
+            if (typeof window.restoreDrawVisited === 'function') {
+                window.restoreDrawVisited();
+            }
+        } catch (e) {}
+
+        // 給使用者明確回饋，但不增加任何常駐按鈕。
+        el.textContent = '灰底已重置';
+        if (noticeTimer) clearTimeout(noticeTimer);
+        noticeTimer = setTimeout(function () {
+            el.textContent = originalText;
+        }, 1800);
+    }
+
+    el.addEventListener('click', function () {
+        taps += 1;
+        clearTimeout(tapTimer);
+        tapTimer = setTimeout(function () { taps = 0; }, 2000);
+        if (taps >= 3) {
+            taps = 0;
+            clearTimeout(tapTimer);
+            resetDrawGrayState();
+        }
+    });
+})();
+</script>
+<script id="funbox-theme-controller">
+(function(){
+    "use strict";
+    var button = document.getElementById('themeToggle');
+    if (!button) return;
+    var icon = document.getElementById('themeToggleIcon');
+    var label = document.getElementById('themeToggleLabel');
+    var storageKey = 'funbox_theme_mode_v1';
+
+    function applyTheme(isDark, save){
+        document.documentElement.classList.toggle('theme-dark', !!isDark);
+        button.setAttribute('aria-checked', isDark ? 'true' : 'false');
+        button.setAttribute('aria-label', isDark ? '切換明亮模式' : '切換暗黑模式');
+        if (icon) icon.textContent = isDark ? '☀️' : '🌙';
+        if (label) label.textContent = isDark ? '明亮模式' : '暗黑模式';
+        if (save) {
+            try { localStorage.setItem(storageKey, isDark ? 'dark' : 'light'); } catch(e) {}
+        }
+    }
+
+    var initialDark = document.documentElement.classList.contains('theme-dark');
+    applyTheme(initialDark, false);
+    button.addEventListener('click', function(){
+        var nextDark = !document.documentElement.classList.contains('theme-dark');
+        applyTheme(nextDark, true);
+    });
+})();
+</script>
+</body>
+</html>
