@@ -595,6 +595,9 @@ class DrawCoordinator(
         }
     }
 
+    /** 鬧鐘喚醒（行程可能剛被叫起）時，立刻評估帳號到期提醒並發出通知。 */
+    fun tickAccountsNow() { watcherTick() }
+
     private fun watcherTick(): Long {
         val now = sync.now()
         var next = Long.MAX_VALUE
