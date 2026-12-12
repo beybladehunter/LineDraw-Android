@@ -56,6 +56,12 @@ class DrawCoordinator(
         const val MAX_PARALLEL = 5
         const val PREFLIGHT_MS = 90_000L
         const val SECOND_CHECK_MS = 2_000L
+        /**
+         * 定時抽選的第一次請求在「預定時間 + 這個值」才送出（立即抽不受影響）。
+         * 時鐘靠 LINE 回應的 Date 標頭校正，精度只有 1 秒；寧可晚半秒，也不要比活動開始時間早送。
+         * 顯示的預定時間、授權覆蓋判斷、預檢時間都仍以預定時間計算。
+         */
+        const val FIRE_BIAS_MS = 500L
         /** 授權要撐過開火時間再多 60 秒緩衝（B3）。 */
         const val AUTH_BUFFER_MS = 60_000L
         const val AUTH_WATCH_MS = 10_000L
@@ -287,7 +293,7 @@ class DrawCoordinator(
                 if (cur.state.terminal) return@withPermit
                 val actual = sync.now()
                 log.info(LogEvent.FIRE, if (cur.mode == JobMode.now) "立即開始抽選"
-                    else "開火：預定 ${fmt(cur.fireAtMs)}，實際 ${fmt(actual)}（偏差 ${actual - cur.fireAtMs} ms）",
+                    else "開火：預定 ${fmt(cur.fireAtMs)}，實際 ${fmt(actual)}（距預定時間 ${actual - cur.fireAtMs} ms，含 +$FIRE_BIAS_MS ms 安全偏移）",
                     accountName = nameOf(cur), campaign = cur.title)
                 attemptLoop(id, needStatus = needStatus && !statusKnownPending || cur.uncertain || cur.attempt > 0)
             }
@@ -371,7 +377,9 @@ class DrawCoordinator(
     /** 以單調時鐘等到 T（用校正後的時間算出剩餘時間，之後不受牆上時間變動影響）。 */
     private suspend fun waitUntilFire(id: String, beforeMs: Long = 0) {
         val j = job(id) ?: return
-        val remaining = j.fireAtMs - beforeMs - sync.now()
+        // 安全偏移只用在真正的開火（beforeMs == 0）；T−2 秒的補查仍以預定時間計算
+        val target = j.fireAtMs + if (j.mode == JobMode.now || beforeMs != 0L) 0L else FIRE_BIAS_MS
+        val remaining = target - beforeMs - sync.now()
         if (remaining <= 0) return
         val deadline = clock.monoMs() + remaining
         while (true) {

@@ -23,9 +23,9 @@ class SchedulerTest {
         env.advance(95_000)
         val calls = env.http.calls
         assertEquals("預檢查過狀態就不在開火前再 GET，第一次 POST 準點送出", listOf("GET", "POST"), calls.map { it.method })
-        assertEquals(t, calls[1].atMs)
+        assertEquals(t + DrawCoordinator.FIRE_BIAS_MS, calls[1].atMs)
         assertEquals(JobState.done, env.job().state)
-        assertEquals(1, env.events(LogEvent.FIRE).size); assertTrue(env.events(LogEvent.FIRE)[0].message.contains("偏差 0 ms"))
+        assertEquals(1, env.events(LogEvent.FIRE).size); assertTrue(env.events(LogEvent.FIRE)[0].message.contains("距預定時間 500 ms"))
     }
 
     @Test fun failedPreflightIsNotFatalAndStatusIsCheckedBeforeFiring() = runTest {
@@ -35,7 +35,7 @@ class SchedulerTest {
         env.armAt(a, t); env.advance(10 * min + 5_000)
         assertEquals(listOf("GET", "GET", "POST"), env.http.calls.map { it.method })
         assertEquals("預檢失敗 → T−2 秒再查一次，這樣 T 時刻的 POST 不用等 GET", t - 2_000, env.http.gets[1].atMs)
-        assertEquals(t, env.http.posts.single().atMs)
+        assertEquals(t + DrawCoordinator.FIRE_BIAS_MS, env.http.posts.single().atMs)
     }
 
     @Test fun preflightFindingExistingResultEndsTheJobWithoutDrawing() = runTest {
@@ -59,7 +59,7 @@ class SchedulerTest {
         val t = env.now + 10 * min
         env.armAt(a, t); env.advance(10 * min + 5_000)
         val post = env.http.posts.single()
-        assertTrue("以伺服器時間計，POST 應在 T 附近（Date 只有 1 秒解析度）：實際偏差 ${post.atMs - t} ms", kotlin.math.abs(post.atMs - t) <= 600)
+        assertTrue("以伺服器時間計，POST 應在 T 附近（Date 只有 1 秒解析度）：實際偏差 ${post.atMs - t} ms", kotlin.math.abs(post.atMs - (t + DrawCoordinator.FIRE_BIAS_MS)) <= 600)
         assertTrue(env.sync.skewWarning)
         assertEquals("偏差超過 2 秒要提示並記一次", 1, env.events(LogEvent.CLOCK_SKEW).size)
         assertEquals(1, env.notifier.of(NoticeKind.clock_skew).size)
@@ -70,7 +70,7 @@ class SchedulerTest {
         val t = env.now + 10 * min
         env.armAt(a, t); env.advance(10 * min + 5_000)
         assertEquals(0, env.sync.offsetMs)
-        assertEquals(t, env.http.posts.single().atMs)
+        assertEquals(t + DrawCoordinator.FIRE_BIAS_MS, env.http.posts.single().atMs)
         assertFalse(env.sync.skewWarning)
         assertTrue(env.events(LogEvent.CLOCK_SKEW).isEmpty())
     }
@@ -88,7 +88,7 @@ class SchedulerTest {
         assertEquals(JobState.waiting, env2.job().state)
         env2.advance(36 * min)
         assertEquals(listOf("GET", "POST"), env2.http.calls.map { it.method })
-        assertEquals(t, env2.http.posts.single().atMs)
+        assertEquals(t + DrawCoordinator.FIRE_BIAS_MS, env2.http.posts.single().atMs)
         assertEquals(JobState.done, env2.job().state)
     }
 

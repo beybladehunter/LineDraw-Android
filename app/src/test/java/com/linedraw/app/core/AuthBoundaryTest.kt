@@ -117,7 +117,7 @@ class AuthBoundaryTest {
         assertEquals(JobState.waiting, env.job().state)
         env.advance(10 * min + 5_000)
         assertEquals(JobState.done, env.job().state)
-        assertEquals(1, env.http.posts.size); assertEquals(t, env.http.posts.single().atMs)
+        assertEquals(1, env.http.posts.size); assertEquals(t + DrawCoordinator.FIRE_BIAS_MS, env.http.posts.single().atMs)
         assertTrue(env.events(LogEvent.PREFLIGHT).isNotEmpty())
     }
 
@@ -254,7 +254,7 @@ class AuthBoundaryTest {
         val start = env.now + 20 * min
         env.coordinator.arm(ArmRequest(KEY1, null, "t", start, start + 60 * min, listOf(a.id), JobMode.at_start))
         env.advance(20 * min + 2_000)
-        assertEquals(start, env.http.posts.single().atMs)
+        assertEquals(start + DrawCoordinator.FIRE_BIAS_MS, env.http.posts.single().atMs)
         val none = env.coordinator.arm(ArmRequest(KEY2, null, "t", null, null, listOf(a.id), JobMode.at_start))
         assertTrue("沒有開始時間就不能選 at_start", none is ArmResult.Rejected)
     }

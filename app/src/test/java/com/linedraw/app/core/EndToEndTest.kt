@@ -68,7 +68,7 @@ class EndToEndTest {
         val post = server.posts.single()
         assertEquals("Content-Length: 0 必須存在（否則 Akamai 411）", "0", post.contentLength)
         val late = post.atMs - t
-        assertTrue("第一次 POST 應在 T 時刻送出：偏差 $late ms", late in -5..250)
+        assertTrue("第一次 POST 應在 T + 安全偏移送出：距 T $late ms", late in (DrawCoordinator.FIRE_BIAS_MS - 5)..(DrawCoordinator.FIRE_BIAS_MS + 250))
         assertEquals("LOST", coordinator.job(id)!!.result)
         assertEquals("LOST", results.data.values.single().status)
         assertEquals(1, server.getCount.get())
