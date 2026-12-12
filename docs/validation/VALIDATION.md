@@ -45,7 +45,7 @@
 | **背景準點** | 排程在 02:45:00，App 在背景：伺服器收到 POST 的時間是 **02:45:00.209**（T＋0.2 秒，含網路與時鐘估計誤差）。另一輪 09:24:00，螢幕關閉：精確鬧鐘 09:22:00 喚醒前景服務並持有 WakeLock，`PREFLIGHT` 於 09:22:30.010、T−2 秒補查、`FIRE` 於 09:24:00.004（偏差 3 ms） | [emulator-run-log.txt](emulator-run-log.txt)、[22](22-schedule-after-background-fire.png) |
 | 背景中的網路錯誤與 401 | 該輪假伺服器剛好中斷：每 3 秒重試、之後伺服器重啟使 token 失效 → 暫停；重新登入後接續完成（18/30） | [emulator-run-log.txt](emulator-run-log.txt) |
 | 精確鬧鐘 | 未授權時鬧鐘是不精確視窗（實測 `window=+5m36s`）；授權（`appops`）後權限變更廣播讓 App 重排，全部變成精確（`window=0`，`exactAllowReason=permission`） | `dumpsys alarm` |
-| 開機恢復 | `adb reboot` 後不開 App：行程由 BOOT_COMPLETED 啟動，鬧鐘重新註冊，排程任務仍在 `waiting` | `dumpsys alarm`、`jobs.json` |
+| 開機恢復 | `adb reboot` 後不開 App：行程由 BOOT_COMPLETED 啟動，鬧鐘重新註冊，排程任務仍在 `waiting`；**重開機前建立的 09:40 排程隨後準時開火、完成（LOST），並在 `results` 頻道發出系統通知「抽選結果」**（`dumpsys notification` 可見） | `dumpsys alarm`、`jobs.json`、`dumpsys notification` |
 | 從 0.1.3 升級 | 以 0.1.3（versionCode 4）建立資料庫並植入 4 筆舊紀錄，覆蓋安裝 1.0.0（versionCode 5）：紀錄全保留、唯讀顯示於「舊版紀錄」，並要求重新同意使用須知 | [23](23-upgrade-reconsent.png)、[24](24-upgrade-legacy-records-kept.png) |
 | Keystore 加密 | 帳號檔無 token 明文（`eyJ` 出現 0 次）；金鑰不可匯出（androidTest） | `accounts.json`、`DeviceSecurityTest` |
 | WebView 資料區隔離 | 兩個資料區 cookie 互相看不到（androidTest）；移除帳號時 Chromium 回「Cannot delete in-use profile」→ 記入待刪清單，下次啟動補刪（裝置實測：登入後 `[Default, acct-…]` → 移除後 pending → 重啟後 `[Default]`） | `DeviceSecurityTest`、`adb logcat` |
@@ -56,7 +56,7 @@
 - **優惠券 API 對本 App 請求的回應**：真實伺服器（含 Akamai）對 OkHttp 預設 User-Agent、`Content-Length: 0` 的 POST 是否接受，只有真實抽選能證明。假伺服器模擬了 411，但真實行為未驗證。
 - **真實的 503／逾時行為與重試預設值**是否合理（規格 Phase 0-B 另案）。
 - **實體手機**：Doze 深度休眠、各家廠商電池管理（小米／OPPO／三星等）、鎖屏通知顯示。模擬器上驗證了精確鬧鐘叫醒前景服務並持有 WakeLock，但沒有實機。
-- **系統通知的實際顯示**只確認了通知頻道與程式路徑，未逐一在通知欄截圖每種通知（見 MANUAL_ACCEPTANCE）。
+- **系統通知**：只在 `dumpsys notification` 確認「抽選結果」通知確實送出；授權到期／重新登入等提醒類通知沒有逐一在通知欄實際看過（見 MANUAL_ACCEPTANCE）。
 - **`SCHEDULE_EXACT_ALARM` 引導流程**：模擬器上用 `appops` 授權；系統設定頁的人工授權畫面未實測。
 - 手機時鐘偏差警示的 UI：偏差估計與警示邏輯有單元測試，但沒有在模擬器上把時間調偏後截圖。
 
