@@ -92,7 +92,7 @@ fun AccountTab(c: UiCtx) {
             text = { Text("會刪除這個帳號的授權與登入資料區，並取消它的排程任務。抽選結果紀錄會保留。") },
             confirmButton = { Button(onClick = {
                 removing = null
-                c.g.coordinator.onAccountRemoved(a.id); c.g.accounts.remove(a.id); WebProfiles.delete(a.profile)
+                c.g.coordinator.onAccountRemoved(a.id); c.g.accounts.remove(a.id); WebProfiles.delete(ctx.applicationContext, a.profile)
             }) { Text("移除") } },
             dismissButton = { TextButton(onClick = { removing = null }) { Text("取消") } })
     }

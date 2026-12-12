@@ -1,0 +1,12 @@
+<?xml version='1.0' encoding='UTF-8' ?>
+<testsuites tests="2" failures="0" errors="0" skipped="0" time="0.945" timestamp="2026-12-12T01:26:48" hostname="localhost">
+  <testsuite name="com.linedraw.app.DeviceSecurityTest" tests="2" failures="0" errors="0" skipped="0" time="0.192" timestamp="2026-12-12T01:26:48" hostname="localhost">
+    <properties>
+      <property name="device" value="LineDraw_Result_Headless_API36(AVD) - 16" />
+      <property name="flavor" value="" />
+      <property name="project" value=":app" />
+    </properties>
+    <testcase name="keystoreKeyIsNonExtractableAndEncryptsAccountFile" classname="com.linedraw.app.DeviceSecurityTest" time="0.01" />
+    <testcase name="webViewProfilesIsolateCookiesPerAccount" classname="com.linedraw.app.DeviceSecurityTest" time="0.182" />
+  </testsuite>
+</testsuites>

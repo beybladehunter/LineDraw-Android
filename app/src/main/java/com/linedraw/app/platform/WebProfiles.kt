@@ -1,5 +1,6 @@
 package com.linedraw.app.platform
 
+import android.content.Context
 import android.webkit.CookieManager
 import android.webkit.WebStorage
 import android.webkit.WebView
@@ -28,10 +29,34 @@ object WebProfiles {
         }.getOrDefault(false)
     }
 
-    fun delete(profile: String) {
+    private const val PREFS = "webprofiles"
+    private const val KEY_PENDING = "pendingDelete"
+
+    /**
+     * 刪除資料區。WebView 還在使用（或這個行程剛用過）時 Chromium 會拒絕刪除（"Cannot delete in-use profile"，
+     * 實機測過），所以失敗就記在待刪清單，下次啟動行程時（還沒有任何 WebView 使用它）由 [purgePending] 補刪，
+     * 確保移除帳號後登入資料（cookie／storage）最終會被清掉。
+     */
+    fun delete(ctx: Context, profile: String) {
         if (!supported()) return
-        runCatching { ProfileStore.getInstance().deleteProfile(profile) }
+        val ok = runCatching { ProfileStore.getInstance().deleteProfile(profile) }.getOrDefault(false)
+        if (!ok || exists(profile)) addPending(ctx, profile)
     }
+
+    fun purgePending(ctx: Context) {
+        if (!supported()) return
+        val pending = ctx.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getStringSet(KEY_PENDING, emptySet()).orEmpty()
+        for (p in pending) {
+            val gone = runCatching { ProfileStore.getInstance().deleteProfile(p) }.getOrDefault(false) || !exists(p)
+            if (gone) removePending(ctx, p)
+        }
+    }
+
+    fun pending(ctx: Context): Set<String> = ctx.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getStringSet(KEY_PENDING, emptySet()).orEmpty()
+    private fun addPending(ctx: Context, p: String) = ctx.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().putStringSet(KEY_PENDING, pending(ctx) + p).apply()
+    private fun removePending(ctx: Context, p: String) = ctx.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().putStringSet(KEY_PENDING, pending(ctx) - p).apply()
+
+    fun allNames(): List<String> = if (!supported()) emptyList() else runCatching { ProfileStore.getInstance().allProfileNames }.getOrDefault(emptyList())
 
     fun clearSharedData() {
         CookieManager.getInstance().removeAllCookies(null)

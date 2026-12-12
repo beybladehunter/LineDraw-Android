@@ -199,7 +199,7 @@ class LoginActivity : ComponentActivity() {
         webView?.destroy(); webView = null
         graph.loginSessions.current = null
         // 沒有真的新增帳號（取消／重複／超過上限）就把預先建立的資料區刪掉。
-        tempProfile?.let { p -> if (isFinishing) WebProfiles.delete(p) }
+        tempProfile?.let { p -> if (isFinishing) WebProfiles.delete(applicationContext, p) }
         super.onDestroy()
     }
 

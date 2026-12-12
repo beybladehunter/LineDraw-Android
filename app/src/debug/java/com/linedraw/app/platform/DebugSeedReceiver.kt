@@ -36,6 +36,7 @@ class DebugSeedReceiver : BroadcastReceiver() {
             }
             "endpoint" -> context.getSharedPreferences("debug-endpoints", Context.MODE_PRIVATE).edit()
                 .apply { val b = intent.getStringExtra("base"); if (b.isNullOrBlank()) remove("base") else putString("base", b) }.apply()
+            "profiles" -> android.util.Log.i("LineDrawDebug", "profiles=${WebProfiles.allNames()} pending=${WebProfiles.pending(context)} supported=${WebProfiles.supported()}")
             "clear_accounts" -> g.accounts.accounts.value.forEach { g.accounts.remove(it.id) }
         }
     }
