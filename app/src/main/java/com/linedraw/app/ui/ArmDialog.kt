@@ -1,6 +1,8 @@
 package com.linedraw.app.ui
 
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.ui.semantics.Role
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.*
@@ -104,8 +106,9 @@ fun ArmDialog(c: UiCtx, draws: List<Draw>, onDismiss: () -> Unit, onDone: () -> 
 
 @Composable
 private fun ModeRow(title: String, sub: String, selected: Boolean, enabled: Boolean, tag: String, onSelect: () -> Unit) {
-    Row(Modifier.fillMaxWidth().testTag(tag), verticalAlignment = Alignment.CenterVertically) {
-        RadioButton(selected, onSelect, enabled = enabled)
+    Row(Modifier.fillMaxWidth().testTag(tag).selectable(selected, enabled, role = Role.RadioButton, onClick = onSelect), verticalAlignment = Alignment.CenterVertically) {
+        RadioButton(selected, null, enabled = enabled)
+        Spacer(Modifier.width(8.dp))
         Column { Text(title, color = if (enabled) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.outline); Muted(sub) }
     }
 }

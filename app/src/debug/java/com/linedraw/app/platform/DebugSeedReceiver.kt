@@ -12,7 +12,7 @@ import com.linedraw.app.core.TokenResult
 
 /**
  * 只存在於 debug 建置，供模擬器驗證用（出貨版沒有此元件）：
- *   植入測試帳號：am broadcast -n com.linedraw.standalone/.platform.DebugSeedReceiver --es action seed --es sub Utest --es name 測試帳號 --el life 3600
+ *   植入測試帳號：am broadcast -n com.linedraw.standalone/com.linedraw.app.platform.DebugSeedReceiver --es action seed --es sub Utest --es name 測試帳號 --el life 3600
  *   指向假伺服器：… --es action endpoint --es base http://10.0.2.2:8765   （改完需重啟 App）
  * 植入的是不簽章的假 JWT，只能對本機假伺服器有效，對真實 LINE 一律 401。
  */
