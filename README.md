@@ -115,6 +115,7 @@ python3 scripts/fake_line_server.py 18765   # 本機假 LINE（登入、token、
 
 - 單元測試涵蓋協定、授權邊界、重試、排程、log 遮罩、帳號上限、來源解析、Room 遷移；`EndToEndTest` 用真實 OkHttp 對本機假 LINE 伺服器跑完整流程。`RealLinEeTest` 與 `FunboxLiveTest` 會連網（lin.ee 轉址、Funbox 清單）。
 - debug 建置另含只在開發用的元件：把端點指向模擬器上的假伺服器（`10.0.2.2`）與植入測試帳號的接收器，**出貨（release）建置沒有**。
+- **對外發佈的 APK 一律用 `./gradlew :app:assembleRelease` 建置，不可發佈 debug 建置**：debug 建置的 `DebugSeedReceiver` 是 `exported`，同一支手機上的其他 App 也能呼叫它並改寫連線目標。簽章需與 0.1.x 相同，使用者才能直接覆蓋升級；發佈前用 `apksigner verify --print-certs` 核對，並確認 APK 不是 debuggable、不含 `DebugSeedReceiver`。
 - 驗證紀錄與截圖在 [docs/validation](docs/validation)；實機驗收請照 [MANUAL_ACCEPTANCE.md](docs/validation/MANUAL_ACCEPTANCE.md)。
 
 ## 文件
