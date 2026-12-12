@@ -15,6 +15,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -47,9 +48,13 @@ fun DrawTab(c: UiCtx) {
     var manualBusy by remember { mutableStateOf(false) }
     var detail by remember { mutableStateOf<Draw?>(null) }
     var arm by remember { mutableStateOf<List<Draw>?>(null) }
+    val manual = remember(repo) { ManualCatalog(repo.dao) }
+    var manualReport by remember { mutableStateOf<ManualAddReport?>(null) }
 
     val filter = CatalogFilter(cities.toSet(), statuses.map(DrawStatus::valueOf).toSet(), query, products.toSet())
     val hasResult: (Draw) -> Boolean = { d -> recordMap[d.activityKey]?.let { !it.status.equals("ERROR", true) } == true }
+    /** 可以勾選：沒封存、沒截止、還沒有結果、也沒有進行中的任務。「全選」選的就是所有符合這個條件的活動，沒有數量上限。 */
+    fun pickable(d: Draw): Boolean = Selection.pickable(d, c.now, hasResult(d), jobs.any { !it.state.terminal && it.recordKey == d.activityKey })
     val filtered = currentDraws.filter { filter.matches(it, hasResult(it), c.now) }
     val lastSync = meta["lastSync"]?.toLongOrNull()
     val syncError = meta["syncError"].orEmpty()
@@ -66,31 +71,35 @@ fun DrawTab(c: UiCtx) {
         }
     }
 
+    // 貼上的連結只「歸檔」進下方的抽選清單，不會自動抽；一次可以貼很多個，準備好再勾選、走正常抽選流程。
     fun addManual() {
-        val text = manualText.trim()
-        if (text.isEmpty() || manualBusy) return
+        val tokens = ManualLinks.split(manualText)
+        if (tokens.isEmpty() || manualBusy) return
         manualBusy = true
         c.scope.launch {
-            try {
-                val d = repo.addManual(text, { CouponKeys.resolve(c.g.http, it) })
-                manualText = ""
-                // 有可用授權就順便查標題與是否已抽過（GET，不會抽）
-                val acct = c.g.accounts.accounts.value.firstOrNull()
-                val token = acct?.let { c.g.accounts.usableToken(it) }
-                val key = d.couponKey()
-                var note = ""
-                if (token != null && key != null) {
-                    val r = c.g.api.status(key, token)
-                    if (r.status == 200) {
-                        val cs = r.json?.let(CouponStatus::from)
-                        cs?.title?.let { repo.updateTitle(d.rowKey, it) }
-                        if (cs?.alreadyHasResult == true) note = "；這個帳號已有結果 ${cs.lotteryStatus}"
-                    } else if (r.status == 404) note = "；查不到這個活動（404），請確認連結"
-                } else note = "；登入後會自動補上活動名稱"
-                c.snack.showSnackbar("已新增活動 ${key?.take(8)}…$note")
-            } catch (e: KeyResolveException) { c.snack.showSnackbar(e.message ?: "無法解析連結") }
-            catch (e: Exception) { c.snack.showSnackbar(e.message ?: "新增失敗") }
+            val message = try {
+                val report = manual.addAll(tokens) { CouponKeys.resolve(c.g.http, it) }
+                manualReport = report
+                // 解析失敗的留在輸入框，方便修正後再試一次
+                manualText = report.failed.joinToString("\n") { it.input }
+                report.summary()
+            } catch (e: Exception) { e.message ?: "新增失敗" }
             finally { manualBusy = false }
+            c.snack.currentSnackbarData?.dismiss()
+            c.snack.showSnackbar(message)
+        }
+    }
+
+    // 內建的測試活動：第一次啟動（或升級後第一次）加入，使用者刪掉就不再加回來。
+    LaunchedEffect(Unit) { manual.seedTestCampaigns() }
+    // 手動／測試活動一開始只有編號；有可用授權時回填真正的標題（只查詢，不抽選）。
+    val titlesPending = currentDraws.count { it.rowKey.startsWith(MANUAL_PREFIX) &&
+        (it.product.startsWith("活動 ") || (TestCampaigns.isTest(it) && !it.product.contains('・'))) }
+    val usableToken = active?.let { c.g.accounts.usableToken(it) }
+    LaunchedEffect(titlesPending, usableToken != null) {
+        if (titlesPending > 0 && usableToken != null) manual.fillTitles { key ->
+            val r = c.g.api.status(key, usableToken)
+            if (r.status == 200) r.json?.let(CouponStatus::from)?.title else null
         }
     }
 
@@ -119,11 +128,17 @@ fun DrawTab(c: UiCtx) {
             item {
                 CardBox {
                     Text("手動新增活動", fontWeight = FontWeight.SemiBold)
-                    Muted("貼上 lin.ee 短網址、liff.line.me 連結或 20–40 位活動編號。手動新增的活動沒有起訖時間，只能「立即抽」或「指定時間」。")
-                    OutlinedTextField(manualText, { manualText = it }, singleLine = true, modifier = Modifier.fillMaxWidth().testTag("manualInput"),
-                        placeholder = { Text("https://lin.ee/… 或活動編號") }, shape = RoundedCornerShape(16.dp))
-                    Button(onClick = { addManual() }, enabled = manualText.isNotBlank() && !manualBusy, modifier = Modifier.testTag("manualAdd")) {
-                        Text(if (manualBusy) "解析中…" else "新增")
+                    Muted("貼上 lin.ee 短網址、liff.line.me 連結或 20–40 位活動編號，可以一次貼很多個（每行一個，或用空白隔開）。" +
+                        "加入後只會放進下方的抽選清單，不會立刻抽選；準備好再勾選、按「抽選／排程」。手動新增的活動沒有起訖時間，只能「立即抽」或「指定時間」。")
+                    OutlinedTextField(manualText, { manualText = it }, minLines = 3, maxLines = 8, modifier = Modifier.fillMaxWidth().testTag("manualInput"),
+                        placeholder = { Text("https://lin.ee/…\nhttps://lin.ee/…") }, shape = RoundedCornerShape(16.dp))
+                    val pasted = ManualLinks.split(manualText).size
+                    Button(onClick = { addManual() }, enabled = pasted > 0 && !manualBusy, modifier = Modifier.testTag("manualAdd")) {
+                        Text(if (manualBusy) "解析中…" else if (pasted > 1) "加入清單（$pasted 個）" else "加入清單")
+                    }
+                    manualReport?.let { r ->
+                        Text(r.summary(), fontSize = 12.sp, color = if (r.failed.isEmpty()) Green else Amber, modifier = Modifier.testTag("manualReport"))
+                        r.failed.forEach { Text("${it.input.take(48)}：${it.reason}", fontSize = 12.sp, color = Red) }
                     }
                 }
             }
@@ -155,6 +170,18 @@ fun DrawTab(c: UiCtx) {
                     }
                 }
             }
+            val pickableRows = filtered.filter(::pickable)
+            item {
+                Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Text("抽選清單 · ${filtered.size}", Modifier.weight(1f), fontWeight = FontWeight.Bold, fontSize = 17.sp)
+                        val allPicked = pickableRows.isNotEmpty() && pickableRows.all { it.rowKey in selected }
+                        TextButton(onClick = { selected = if (allPicked) emptyList() else pickableRows.map { it.rowKey } }, enabled = pickableRows.isNotEmpty(),
+                            modifier = Modifier.testTag("selectAll")) { Text(if (allPicked) "取消全選" else "全選可抽（${pickableRows.size}）") }
+                    }
+                    if (filtered.size > pickableRows.size) Muted("另有 ${filtered.size - pickableRows.size} 筆不能選取（已截止、已有結果或排程中）", 12)
+                }
+            }
             if (currentDraws.isEmpty()) item {
                 CardBox { Text("還沒有清單", fontSize = 20.sp, fontWeight = FontWeight.Bold); Muted("按上方「同步」載入 Funbox 的抽選活動，或手動貼上連結。", 14) }
             } else if (filtered.isEmpty()) item { Muted("沒有符合條件的活動", 14) }
@@ -164,7 +191,7 @@ fun DrawTab(c: UiCtx) {
                 items(rows, key = { it.rowKey }) { d ->
                     val rec = recordMap[d.activityKey]
                     val activeJob = jobs.filter { !it.state.terminal && it.recordKey == d.activityKey }.maxByOrNull { it.updatedAtMs }
-                    val canPick = !d.archived && d.eligibility(c.now).let { it != Eligibility.EXPIRED && it != Eligibility.ARCHIVED } && !hasResult(d) && activeJob == null
+                    val canPick = pickable(d)
                     DrawCard(d, rec, d.activityKey in legacyKeys, activeJob?.state, d.rowKey in selected, canPick, c.now,
                         onToggle = { selected = if (d.rowKey in selected) selected - d.rowKey else selected + d.rowKey },
                         onDetail = { detail = d })
@@ -174,9 +201,13 @@ fun DrawTab(c: UiCtx) {
         if (selected.isNotEmpty()) {
             Surface(Modifier.align(Alignment.BottomCenter).fillMaxWidth().padding(12.dp), shape = RoundedCornerShape(22.dp), tonalElevation = 6.dp, shadowElevation = 6.dp) {
                 Row(Modifier.padding(horizontal = 16.dp, vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
-                    Column(Modifier.weight(1f)) { Text("已選 ${selected.size} 筆", fontWeight = FontWeight.Bold); Muted("同一帳號的活動會依序抽選") }
-                    TextButton(onClick = { selected = emptyList() }) { Text("清除") }
-                    Button(onClick = { arm = currentDraws.filter { it.rowKey in selected } }, modifier = Modifier.testTag("armSelected")) { Text("抽選／排程") }
+                    // 窄螢幕或大字體時，說明文字不可以被按鈕擠成好幾行把整條列撐高：一律單行、放不下就省略。
+                    Column(Modifier.weight(1f)) {
+                        Text("已選 ${selected.size} 筆", fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                        Text("同一帳號依序抽選", fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    }
+                    TextButton(onClick = { selected = emptyList() }) { Text("清除", maxLines = 1, softWrap = false) }
+                    Button(onClick = { arm = currentDraws.filter { it.rowKey in selected } }, modifier = Modifier.testTag("armSelected")) { Text("抽選／排程", maxLines = 1, softWrap = false) }
                 }
             }
         }
@@ -208,6 +239,7 @@ private fun DrawCard(d: Draw, record: Record?, legacy: Boolean, jobState: JobSta
                 Muted(if (d.startsAt != null) "${fmtDateTime(d.startsAt)} 開始" + (d.endsAt?.let { " · ${fmtDateTime(it)} 截止" } ?: "") else d.timeLabel)
                 Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                     Tag(d.eligibility(now).label, when (d.eligibility(now)) { Eligibility.READY -> Green; Eligibility.NOT_STARTED -> Blue; else -> Color.Gray })
+                    if (TestCampaigns.isTest(d)) Tag("測試", Blue)
                     if (jobState != null) Tag(jobStateLabel(jobState), jobStateColor(jobState))
                     if (record != null) Tag(recordStatusLabel(record.status), if (record.status.equals("WON", true)) Green else if (record.status.equals("ERROR", true)) Red else Blue)
                     else if (legacy) Tag("舊版有紀錄", Color.Gray)

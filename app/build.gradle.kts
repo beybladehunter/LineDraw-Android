@@ -10,8 +10,8 @@ android {
         applicationId = "com.linedraw.standalone"
         minSdk = 31
         targetSdk = 36
-        versionCode = 5
-        versionName = "1.0.0-standalone"
+        versionCode = 6
+        versionName = "1.0.1-standalone"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         manifestPlaceholders["appLabel"] = "LineDraw 獨立版"
     }

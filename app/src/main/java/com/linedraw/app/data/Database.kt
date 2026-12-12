@@ -19,6 +19,7 @@ interface DrawDao {
     @Upsert suspend fun upsertDraws(draws: List<Draw>)
     @Query("DELETE FROM draws WHERE rowKey = :rowKey") suspend fun deleteDraw(rowKey: String)
     @Query("SELECT COUNT(*) FROM draws WHERE rowKey LIKE 'manual:%'") suspend fun manualCount(): Int
+    @Query("SELECT * FROM draws WHERE rowKey LIKE 'manual:%' ORDER BY ordinal") suspend fun manualDraws(): List<Draw>
     @Query("UPDATE draws SET activityKey = :canonical WHERE url = :url") suspend fun resolveUrl(url: String, canonical: String)
     @Query("SELECT * FROM records WHERE profile = :profile AND activityKey = :key") suspend fun record(profile: String, key: String): Record?
     @Upsert suspend fun saveRecord(record: Record)
